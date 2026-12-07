@@ -32,22 +32,22 @@ async function makeCard(kind,why){
   x.font='700 26px "Be Vietnam Pro",system-ui';x.fillStyle='#c9b9a6';x.fillText('TẦNG 9 · SÀI GÒN MẤT ĐIỆN',58,136);x.shadowBlur=0;
   // tiêu đề
   let y=860;x.font='900 72px "Be Vietnam Pro",system-ui';x.fillStyle=kind==='die'?'#ff5a46':'#9fe0b0';
-  x.fillText(kind==='die'?'TÔI ĐÃ CHẾT':'TÔI ĐÃ THOÁT',56,y);
+  x.fillText('TÔI ĐÃ CHẾT',56,y);
   y+=58;x.font='600 38px "Be Vietnam Pro",system-ui';x.fillStyle='#ece6da';
   for(const ln of wrap(x,why,W2-112).slice(0,3)){x.fillText(ln,56,y);y+=50}
   // câu chuyện của ván
   y+=14;x.font='700 30px "Be Vietnam Pro",system-ui';
-  const chips=[`Ván #${G.seed||'?'}`,`Ngày ${G.day}`].concat(storyLines(kind,why));let cx=56;
+  const chips=[`⏱ Sống ${G.lifeTxt||fmtLife(aliveH())}`,G.daily?`Thử thách ${G.daily.slice(6)}/${G.daily.slice(4,6)}`:`Ván #${G.seed||'?'}`].concat(storyLines(kind,why));let cx=56;
   for(const ch of chips){const w=x.measureText(ch).width+36;if(cx+w>W2-56){cx=56;y+=62}
     x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(cx,y-38,w,52,26):x.rect(cx,y-38,w,52);x.fill();x.stroke();
     x.fillStyle='#e9dcc8';x.fillText(ch,cx+18,y);cx+=w+12}
   // lời thách + link
   x.fillStyle='#b8382a';x.fillRect(0,H2-150,W2,150);
-  x.font='900 44px "Be Vietnam Pro",system-ui';x.fillStyle='#fff';x.fillText(kind==='die'?'Bạn sống được mấy ngày?':'Bạn có thoát được không?',56,H2-86);
+  x.font='900 44px "Be Vietnam Pro",system-ui';x.fillStyle='#fff';x.fillText(G.daily?'Thử thách hôm nay — bạn sống được bao lâu?':'Bạn sống được bao lâu?',56,H2-86);
   x.font='700 30px "Be Vietnam Pro",system-ui';x.fillStyle='#ffd9cf';x.fillText('zitgamo.github.io/lob · chơi miễn phí trên điện thoại',56,H2-38);
   return new Promise(r=>c.toBlob(b=>{cardBlob=b;r(c.toDataURL('image/jpeg',.85))},'image/jpeg',.9))}
 async function shareCard(kind,why){
-  const text=(kind==='die'?`Tôi chết ở LÔ B ngày ${G.day}: ${why} Bạn sống được mấy ngày?`:`Tôi đã thoát tầng 9 LÔ B ngày ${G.day}. Bạn có thoát được không?`)+` Thử đúng ván này: ${GAME_URL}play/?seed=${G.seed||''}`;
+  const text=`Tôi sống được ${G.lifeTxt||''} ở LÔ B. ${why} Bạn sống được bao lâu?`+` ${G.daily?'Thử thách hôm nay':'Thử đúng ván này'}: ${GAME_URL}play/?${G.daily?'daily=1':'seed='+(G.seed||'')}`;
   try{if(cardBlob&&navigator.canShare){const f=new File([cardBlob],'lob-the-cua-toi.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:'LÔ B'});return}}
     if(navigator.share){await navigator.share({text,url:GAME_URL,title:'LÔ B'});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);say('','Đã sao chép lời mời + link. Dán vào Zalo/Facebook kèm ảnh vừa tải.',4000)}catch(e){}

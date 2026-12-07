@@ -7,7 +7,7 @@ const ITEMS={
   carton:{n:'Carton',ic:'📦'},bangkeo:{n:'Băng keo',ic:'🧻'},khan:{n:'Khăn',ic:'🧣'},chai:{n:'Chai thủy tinh',ic:'🍾'},
   dao:{n:'Dao bếp',ic:'🔪'},lon:{n:'Lon bia rỗng',ic:'🥫'},day:{n:'Dây phơi đồ',ic:'🧵'},inox:{n:'Thanh inox',ic:'🦯'},ocvit:{n:'Ốc vít',ic:'🔩'},
   dtcu:{n:'Điện thoại cũ',ic:'📱'},sac:{n:'Sạc dự phòng',ic:'🔋'},khautrang:{n:'Khẩu trang y tế',ic:'😷'},quatled:{n:'Quạt tích điện có đèn',ic:'🔦'},
-  pin:{n:'Pin AA',ic:'🪫'},khangsinh:{n:'Kháng sinh',ic:'💊'},nuocban:{n:'Nước mưa chưa lọc (L)',ic:'🌧️'},chainhua:{n:'Chai nhựa',ic:'🧴'},cat:{n:'Cát chậu cây',ic:'🪴'},
+  pin:{n:'Pin AA',ic:'🪫'},xop:{n:'Thùng xốp',ic:'⬜'},hatrau:{n:'Gốc rau muống',ic:'🌱'},khangsinh:{n:'Kháng sinh',ic:'💊'},nuocban:{n:'Nước mưa chưa lọc (L)',ic:'🌧️'},chainhua:{n:'Chai nhựa',ic:'🧴'},cat:{n:'Cát chậu cây',ic:'🪴'},
   // đồ đã chế (nằm trong ba lô, dùng sau)
   baylon:{n:'Bẫy lon',ic:'🥫',made:1},bom:{n:'Bom chuông',ic:'⏰',made:1},chot:{n:'Chốt cửa inox',ic:'🔩',made:1}
 };
@@ -35,6 +35,10 @@ const RECIPES=[
   d:'Tháo đèn LED của quạt tích điện, chạy pin AA. Đèn pin soi xa gấp rưỡi.',ok:()=>!G.torch,make(){G.torch=1;return'Đèn LED trắng, soi được tới cuối hành lang.'}},
  {id:'chot',n:'Chốt cửa inox',ic:'🔩',need:{inox:1,ocvit:2},mins:15,
   d:'Bắt vít thanh inox ngang cửa. Lắp ở cửa nhà mình (+40) hoặc cửa 9.02 / 9.06.',make(){G.inv.chot++;return'Thanh chốt inox. Lắp từ menu cửa.'}},
+ {id:'rau',n:'Thùng xốp trồng rau muống',ic:'🌱',need:{xop:1,cat:1,hatrau:1,water:2},mins:30,
+  d:'Đặt ở cửa sổ phòng 9.04. Tưới mỗi ngày 1L, 2 ngày hái được 3 phần ăn. Bỏ quá 36 giờ là héo.',ok:()=>!G.garden||G.garden.dead,make(){G.garden={stage:0,watered:G.min,grow:G.min};return'Thùng xốp đầy đất cát, cắm mấy gốc rau muống. Đặt cạnh cửa sổ.'}},
+ {id:'bon',n:'Bồn hứng mưa ban công',ic:'🛢️',need:{chainhua:2,day:1,bangkeo:1},mins:25,
+  d:'Treo ngoài song sắt. Trời mưa là tự hứng nước (chưa lọc), không cần đứng canh.',ok:()=>!G.rainCatch,make(){G.rainCatch=1;return'Hai can nhựa cắt miệng, buộc dây treo ngoài song sắt.'}},
  {id:'loc',n:'Bình lọc nước',ic:'🚰',need:{chainhua:1,cat:1,khan:1},mins:20,
   d:'Chai nhựa cắt đáy, lớp cát, lớp khăn. Hứng mưa được 5L thay vì 3L.',ok:()=>!G.loc,make(){G.loc=1;return'Bình lọc nước tự chế. Nước ra trong, hơi mùi cát.'}},
 ];
@@ -43,13 +47,13 @@ const LOOT={
  'room:phone':[()=>{G.inv.carton+=2;return'Dưới gầm tủ: mấy cái <b>hộp carton</b> Shopee, TikTok Shop gấp dẹp — tính để bán ve chai. 📦'},()=>{G.inv.khautrang+=2;return'Hộp <b>khẩu trang y tế</b> còn 2 cái. 😷'}],
  'room:food':[()=>{G.inv.dao++;G.inv.lon+=3;return'Con <b>dao</b> Thái Lan cán vàng, ba <b>lon bia</b> Sài Gòn rỗng. 🔪🥫'}],
  'room:win':[()=>{G.inv.day++;G.inv.inox++;return'Gỡ giá phơi đồ ngoài song sắt: được <b>dây phơi</b> và <b>thanh inox</b>. 🧵🦯'}],
- 'hall:fridge':[()=>{G.water+=1;G.inv.chai+=2;G.inv.chainhua++;return'Một chai Aquafina còn nước (giữ lại <b>chai nhựa</b>), hai <b>chai thủy tinh</b> rỗng. 💧🧴🍾'},()=>{G.stress+=6;return'Mùi thịt hư xộc lên. Không còn gì ăn được.'}],
+ 'hall:fridge':[()=>{G.water+=1;G.inv.chai+=2;G.inv.chainhua+=2;return'Một chai Aquafina còn nước (giữ lại <b>chai nhựa</b>), hai <b>chai thủy tinh</b> rỗng. 💧🧴🍾'},()=>{G.stress+=6;return'Mùi thịt hư xộc lên. Không còn gì ăn được.'}],
  'hall:bike':[()=>{G.food+=1;G.inv.bangkeo++;return'Giỏ xe: ổ bánh mì khô và cuộn <b>băng keo</b> điện. 🥖'}],
  'hall:plants':[()=>{G.inv.cat++;return'Bốc một nắm <b>cát</b> sỏi từ chậu kiểng. 🪴'}],
  'r902:altar':[()=>{G.stress-=8;return'Ảnh thờ ông bà chú Sáu. Bao lì xì đỏ còn kẹp sau khung ảnh.'},()=>{G.inv.pin+=2;G.inv.khautrang++;return'Hộp quẹt, bó nhang, hai cục <b>pin AA</b>, một cái <b>khẩu trang</b>. 🪫'}],
  'r902:tv':[()=>{G.boards+=2;G.inv.dtcu++;return'Tấm ván sau kệ TV. Trong hộc: <b>điện thoại</b> Nokia cũ của chú Sáu. 🪵📱'}],
- 'r902:cab':[()=>{G.food+=3;G.inv.chai+=2;return'Ba hộp cá mòi, hai <b>chai</b> nước mắm rỗng. 🐟🍾'},()=>{G.gas+=1;G.inv.lon+=2;return'Một bình gas mini còn nguyên, hai lon nước ngọt rỗng. 🔥🥫'},()=>{G.inv.khangsinh++;return'Hộp thuốc gia đình: một vỉ <b>kháng sinh</b> Amoxicillin. 💊'}],
- 'r902:jar':[()=>{G.food+=2;return'Khạp gạo còn lưng lửng. +2 phần ăn 🍚'}],
+ 'r902:cab':[()=>{G.food+=3;G.inv.chai+=2;G.inv.xop++;return'Ba hộp cá mòi, hai <b>chai</b> nước mắm rỗng, cái <b>thùng xốp</b> đựng đá. 🐟🍾⬜'},()=>{G.gas+=1;G.inv.lon+=2;return'Một bình gas mini còn nguyên, hai lon nước ngọt rỗng. 🔥🥫'},()=>{G.inv.khangsinh++;return'Hộp thuốc gia đình: một vỉ <b>kháng sinh</b> Amoxicillin. 💊'}],
+ 'r902:jar':[()=>{G.food+=2;G.inv.hatrau++;return'Khạp gạo còn lưng lửng. Bó <b>rau muống</b> héo trong rổ — gốc còn tươi, trồng lại được. 🍚🌱'}],
  'r902:tools':[()=>{G.kim=true;if(!G.wpns.includes('hammer'))G.wpns.push('hammer');if(G.wpn==='broom')G.wpn='hammer';G.inv.bangkeo++;G.inv.ocvit+=4;setGoal();return'Hộp đồ nghề của chú Sáu: <b>kìm cộng lực</b>, <b>búa</b>, cuộn <b>băng keo</b>, nắm <b>ốc vít</b>. ✂️🔨🔩'}],
  'r902:sofa':[()=>{G.inv.carton+=3;G.inv.khan++;return'Sau sofa: <b>thùng carton</b> sữa Vinamilk, thùng mì rỗng, cái <b>khăn</b> lau. 📦'}],
  'r906:desk':[()=>{G.ev.note=1;G.stress+=8;return G.ev.minhGood?'Tờ giấy note dán trên laptop của Minh: "Ngày 2. Anh 9.04 cho em nước. Ngày 4. Bị cào ở tay. Chắc không sao."':'Tờ giấy note dán trên laptop của Minh: "Ngày 2. Anh 9.04 không mở cửa. Ngày 4. Bị cào ở tay. Chắc không sao."'},()=>{G.inv.sac++;return'<b>Sạc dự phòng</b> Xiaomi còn 30%. 🔋'}],

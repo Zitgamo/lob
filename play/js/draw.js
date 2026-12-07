@@ -60,7 +60,7 @@ function draw(t){
   let sh=0;if(G.shake>0){G.shake-=.016;sh=Math.sin(t*90)*4*G.shake}
   g.save();g.translate(sh,0);
   if(sc.im.complete&&sc.im.naturalWidth)g.drawImage(sc.im,OX,OY,1024*S,1024*S);
-  E.base&&E.base();
+  E.base&&E.base();drawBase();
   const hr=hh()+(G.min%60)/60,dayAmt=hr>=6&&hr<=18?Math.sin((hr-6)/12*Math.PI):0;
   g.fillStyle=`rgba(4,8,16,${Math.min(.85,.6-dayAmt*.52+sc.dark)})`;g.fillRect(0,0,W,H);
   if(G.sc==='room'&&!G.curtain&&G.win<2){const[wx,wy]=toScr(585,560);const gr=g.createRadialGradient(wx,wy,10,wx,wy,260*S);gr.addColorStop(0,dayAmt>.1?`rgba(255,240,200,${.25*dayAmt})`:'rgba(150,170,220,.12)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
@@ -78,6 +78,7 @@ function draw(t){
   // khói
   const sm=smokeEff();if(sm>1){const a=sm/100;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(60,58,56,${.75*a})`);gr.addColorStop(1,`rgba(60,58,56,${.25*a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
     for(let i=0;i<9;i++){const x=((i*173+t*(12+i*3))%(W+400))-200,y=H*(.1+((i*37)%60)/100)+Math.sin(t*.3+i)*30;const r=160+((i*53)%120);const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,`rgba(80,78,76,${.35*a})`);b.addColorStop(1,'rgba(80,78,76,0)');g.fillStyle=b;g.fillRect(x-r,y-r,r*2,r*2)}}
+  drawFire();
   // chai đang bay + vòng tiếng vỡ
   if(G.proj){const pr=G.proj,u=pr.t,x=lerp(pr.x0,pr.x1,u),y=lerp(pr.y0,pr.y1,u)-Math.sin(u*Math.PI)*140;const[a,b]=toScr(x,y);g.save();g.translate(a,b);g.rotate(u*12);g.fillStyle='#4f8f62';g.fillRect(-3*S*1.5,-9*S*1.5,6*S*1.5,18*S*1.5);g.restore()}
   if(G.ring){const[a,b]=toScr(G.ring.x,G.ring.y),r=G.ring.t*260*S;g.strokeStyle=`rgba(200,225,255,${1-G.ring.t/1.2})`;g.lineWidth=3;g.beginPath();g.ellipse(a,b,r,r*.4,0,0,7);g.stroke()}
@@ -95,6 +96,7 @@ function draw(t){
   if(G.flash>0){g.fillStyle=`rgba(140,0,0,${G.flash*.35})`;g.fillRect(0,0,W,H)}
   if(G.p.hurt>0){g.fillStyle=`rgba(160,0,0,${G.p.hurt*.6})`;g.fillRect(0,0,W,H)}
   if(G.hp<35){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(120,0,0,${(35-G.hp)/35*.5})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
+  drawTips();
   if(aiming){g.fillStyle='rgba(200,225,255,.9)';g.font='800 14px "Be Vietnam Pro",system-ui';const s='🍾 Bấm chỗ muốn ném · Esc để hủy';g.fillText(s,W/2-g.measureText(s).width/2,H*.22)}
 }
 function drawOverlay(){const E=G.ent;

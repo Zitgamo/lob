@@ -57,7 +57,7 @@ function update(dt){
     if(d>3){const s=Math.min(d,sp*dt);p.x+=dx/d*s;p.y+=dy/d*s;if(p.anim!=='atk')faceTo(dx,dy);p.wt+=dt*6*(G.sneak?.6:1);walking=true}
     else if(pendingObj){const o=pendingObj,c=objC(o);faceTo(c[0]-p.x,c[1]-p.y);const[sx,sy]=toScr(...o.st);openMenu(o,G.click?G.click.x:sx,G.click?G.click.y:sy);pendingObj=null}}
   if(walking){G.stepT=(G.stepT||0)-dt;if(G.stepT<=0){G.stepT=G.sneak?.7:.4;if(!G.sneak){SFX.step();G.noiseNow=Math.max(G.noiseNow,14)}}}
-  updateZ(dt);updateTraps(dt);naTick(dt);
+  updateZ(dt);updateTraps(dt);naTick(dt);tipsTick();
   // tim đập, drone, bước chân zombie theo vị trí
   {let nd=1e9;for(const z of zIn(G.sc)){const d=Math.hypot(z.x-p.x,(z.y-p.y)*1.3);if(z.st==='chase')nd=Math.min(nd,d);
       if(z.moving&&z.st!=='dormant'){z.stepT=(z.stepT||R(0,.6))-dt;if(z.stepT<=0){z.stepT=z.st==='chase'?.42:.75;scuff((z.x-p.x)/350,cl(.09*(1-d/700),.004,.09))}}}
@@ -128,7 +128,7 @@ function tick(m){
   G.hunger+=h*3.2;G.thirst+=h*(hot?5.5:4);G.tired+=h*(G.busy&&G.busy.sleep?0:3.4);
   // nóng: trưa hầm, đêm dịu. Quạt, gió cửa sổ, mưa tạt, rèm che nắng đều làm mát. Sốt thì cộng thêm (health.js).
   {const win=inRoom&&G.winOpen,shade=inRoom&&G.curtain&&hot;
-   const rate=(hot?9:night?-6:2)-(G.fan&&inRoom?8:0)-(win?5:0)-(G.rain?(win||!inRoom?9:4):0)-(shade?3:0)+(inRoom&&!win&&hot?2:0);
+   const rate=(hot?9:night?-6:2)+Math.min(4,(G.day-1)*.6)-(G.fan&&inRoom?8:0)-(win?5:0)-(G.rain?(win||!inRoom?9:4):0)-(shade?3:0)+(inRoom&&!win&&hot?2:0);
    const before=G.heat;G.heat=cl(G.heat+h*rate,0,100);G.heatTrend=rate;
    if(G.heat>70){G.tired+=h*1.5;G.thirst+=h*2}}
   G.stress+=h*(1.2+(bangers('d904').length&&inRoom?4:0)+(zIn(G.sc).some(z=>z.st==='chase')?6:0)+(G.heat>70?2:0));
@@ -138,7 +138,7 @@ function tick(m){
   if(smk>35){G.coughT=(G.coughT||0)-m;if(G.coughT<=0){G.coughT=R(15,40);SFX.cough();noise(18);fx('khụ khụ',G.p.x,G.p.y-190,'#c9c9c9')}}
   let dmg=0;if(G.thirst>90)dmg+=h*8;if(G.hunger>95)dmg+=h*5;if(G.tired>95)dmg+=h*3;if(G.heat>85)dmg+=h*3;if(smk>45)dmg+=h*(smk-45)/55*9;
   G.hp=cl(G.hp-dmg+(dmg===0&&G.hunger<60&&G.thirst<60&&!bleeding()?h*1.5:0),0,100);
-  healthTick(m);if(G.over)return;G.hp=cl(G.hp,0,100);
+  healthTick(m);if(G.over)return;pressureTick(m);baseTick(m);if(G.over)return;G.hp=cl(G.hp,0,100);
   ['hunger','thirst','tired','stress'].forEach(k=>G[k]=cl(G[k],0,100));
   // ánh sáng, mùi, tiếng ồn trong phòng → zombie hành lang kéo tới đập cửa 9.04
   if(inRoom){const light=(night&&!G.curtain&&G.win<1?35:0)+G.lightNow;G.attn+=h*light*.6}
@@ -148,7 +148,7 @@ function tick(m){
     if(want>nb&&Math.random()<h*1.5){const z=G.z.find(z=>!z.dead&&z.sc==='hall'&&z.st==='wander');if(z){z.st='bang';z.door='d904';[z.x,z.y]=BANGPOS['d904@hall'];z.bangT=R(2,5)}else{const nz=Z('hall',400,720);nz.st='bang';nz.door='d904';G.z.push(nz)}SFX.groan();if(!nb)say('bad','','Tiếng dép lê dừng lại ngay trước cửa 9.04.')}
     if(want<nb-1&&Math.random()<h*.6){const z=bangers('d904')[0];if(z){z.st='wander';z.x=600;z.y=760}}}
   // mưa
-  G.rainT-=m;if(G.rainT<=0){G.rain=!G.rain&&Math.random()<.45&&hr>=13&&hr<=19;G.rainT=G.rain?R(60,150):R(120,300);if(G.rain)say('','Trời đổ mưa. Tiếng mưa che hết mọi tiếng động.')}
+  G.rainT-=m;if(G.rainT<=0){G.rain=!G.rain&&Math.random()<.45*(1-(G.drought||0))&&hr>=13&&hr<=19;G.rainT=G.rain?R(60,150):R(120,300);if(G.rain)say('','Trời đổ mưa. Tiếng mưa che hết mọi tiếng động.')}
   if(G.rain)G.attn=Math.max(0,G.attn-h*4);
   // ban đêm thêm zombie bò ra từ giếng thang máy
   G.spawnT=(G.spawnT||0)+m;if(G.spawnT>=60){G.spawnT=0;if(night&&zIn('hall').length<3&&Math.random()<.3){G.z.push(Z('hall',540,700,{type:pick(['walker','crawler','crawler','bloat','shrieker'])}));if(G.sc==='hall')say('bad','','Tiếng cào sột soạt trong giếng thang máy… thêm một con.',4000)}}
@@ -166,14 +166,15 @@ function save(){try{if(!G||G.over)return;const c=JSON.parse(JSON.stringify(G));c
 function load(){try{const c=JSON.parse(localStorage.getItem('lob_v2')||'null');if(!c)return false;G=c;G.inv=Object.assign(newInv(),G.inv||{});if(G.carton)G.inv.carton+=G.carton;if(G.chai)G.inv.chai+=G.chai;if(G.bangkeo)G.inv.bangkeo+=G.bangkeo;if(G.khan)G.inv.khan+=G.khan;G.traps=G.traps||[];G.wpns=G.wpns||[G.wpn];G.stats=G.stats||{};G.busy=null;frame();closeScr();$('sneak').classList.toggle('on',!!G.sneak);say('','Đã tải lại ván đang chơi.');return true}catch(e){return false}}
 setInterval(save,15000);
 const kills=()=>G.z.filter(z=>z.dead).length;
-function die(why){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;G.busy=null;$('busy').classList.remove('on');closeMenu();
-  scr(`<h2>ĐÂY LÀ CÁCH BẠN CHẾT</h2><p style="font-size:18px"><b>${why}</b></p><p class="dim">Ngày ${G.day}, ${hh()} giờ. Hạ ${kills()} con.</p>`,'Chơi lại',newGame);attachCard('die',why)}
+function die(why){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;G.busy=null;$('busy').classList.remove('on');closeMenu();closeZalo();
+  const sc=recordScore();G.lifeTxt=fmtLife(sc.h);
+  scr(`<h2>ĐÂY LÀ CÁCH BẠN CHẾT</h2><p style="font-size:18px"><b>${why}</b></p><p style="font-size:26px;font-weight:900;margin:6px 0">⏱ Sống được ${fmtLife(sc.h)}</p><p>${sc.isNew?'<b style="color:#9fe0b0">🏆 KỶ LỤC MỚI!</b>':'Kỷ lục'+(G.daily?' thử thách hôm nay':'')+': '+fmtLife(sc.best)}</p><p class="dim">${G.daily?'Thử thách ngày '+G.daily.slice(6)+'/'+G.daily.slice(4,6)+' · ':''}Ván #${G.seed} · Hạ ${kills()} con · lửa đã lan ${G.fireN||0} lần.</p>`,'Chơi lại ngay',()=>newGame(G.daily?+G.daily:undefined,G.daily));attachCard('die',why)}
 function win(){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;closeMenu();
   scr(`<h2>HẾT PHẦN 1 · TẦNG 9</h2><p>Bạn đẩy cánh cửa cầu thang. Khói đen cuộn lên từ bên dưới. Mùi cháo hành của bà Tư tầng 8 lẫn trong mùi khét.</p><p>${G.ev.map?'Trong túi: tờ thông báo của Minh, đường Nguyễn Kim khoanh đỏ tới SVĐ Thống Nhất.':'Bạn không biết đi đâu, chỉ biết phải đi xuống.'}</p><p class="dim">Ngày ${G.day}. Mang theo ${G.water}L nước · ${G.food} phần ăn · ${WPN[G.wpn].n}${G.armor?` · tay bó carton (${G.armor})`:''}. Hạ ${kills()} con.<br>Phần 2: tầng 8 — bà Tư, tầng 7 — đám cháy. Đang làm.</p>${HL().bitten?'<p style="color:#ff8a76"><b>Vết cắn trên tay bạn đã lan tới khuỷu. Bạn còn khoảng '+Math.ceil(Math.max(0,BITE_HOURS-(G.min-HL().bitten)/60))+' giờ.</b></p>':''}`,'Chơi lại',newGame);attachCard('win',HL().bitten?'Thoát tầng 9 — với một vết cắn trên tay.':'Cắt xích, mở cửa cầu thang bộ, xuống khỏi tầng 9 đang ngập khói.')}
 
 /* ================= HUD ================= */
 function hud(){
-  const hr=hh(),mn=Math.floor(G.min%60);$('clock').textContent=`${SC[G.sc].n} · Ngày ${G.day} · ${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')} ${isNight()?'🌙':'☀️'}${G.rain?' 🌧️':''}`;
+  const hr=hh(),mn=Math.floor(G.min%60);$('clock').textContent=`⏱ ${fmtLife(aliveH())} · ${SC[G.sc].n} · Ngày ${G.day} · ${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')} ${isNight()?'🌙':'☀️'}${G.rain?' 🌧️':''}`;
   $('goal').textContent='🎯 '+G.goal;$('atk').textContent=WPN[G.wpn].ic;$('thrN').textContent=G.inv.chai;{const u=Object.values(zl().unread).reduce((a,b)=>a+b,0)+Object.keys(zl().ask).length;$('zN').textContent=u||'';$('zN').style.display=u?'':'none'}
   const md=(ic,n,v,inv)=>{const x=inv?100-v:v;const c=x>75?'b':x>50?'w':'';return `<div class="md ${c}">${ic} ${n}<i><u style="width:${100-x}%"></u></i></div>`};
   const sm=smokeEff();

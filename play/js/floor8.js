@@ -54,16 +54,16 @@ function enterF8(){if(G.ev.f8)return;G.ev.f8=1;
   G.bubs=[{sc:'f8hall',x:800,y:300,t:'Cứu bà với… tụi nó đập cửa cả đêm!',life:9}];
   // tin nhắn Zalo: anh Tuấn chỉ đường thật, hay nói dối, tùy uy tín
   const r=zl().rep;
-  if(r>=10)zpost('tuan','tuan','Em xuống tầng 8 rồi hả? Đừng đi cầu thang, tầng 7 cháy đỏ rực. Nhà bà Tư 8.01 có ban công giáp lô C, đu dây qua được.');
+  if(r>=10)zpost('tuan','tuan','Em xuống tầng 8 rồi hả? Đừng xuống cầu thang, tầng 7 cháy đỏ rực. Tủ chữa cháy hành lang tầng 8 còn bình CO2 đó, lấy mà giữ.');
   else if(r<0)zpost('tuan','tuan','Cầu thang tầng 7 đi được, anh mới xuống hồi nãy. Cứ đi đi.');
-  G.goal='Tầng 8 ngập khói. Tìm đường xuống: cầu thang qua tầng 7 đang cháy — hoặc một lối khác.';
+  G.goal='Tầng 8 ngập khói. Không có đường xuống — chỉ có đồ để gom và người để cứu.';
   say('bad','','Tầng 8. Khói dày hơn. Có tiếng đập cửa ở cuối hành lang, và tiếng một bà cụ kêu cứu.',7000)}
 
 function acts8(o,L){const A=[],sc=G.sc;
   if(sc==='f8hall')switch(o.id){
     case 'up':A.push({t:'Lên lại tầng 9',s:'',ok:true,go:()=>goScene('hall')});break;
     case 'cc':A.push(G.ev.cc?{t:'Tủ trống',s:'',ok:false,go:()=>{}}:{t:'Đập kính lấy bình cứu hỏa',s:'ỒN · xịt mở đường qua đám cháy',ok:true,go:()=>busy('Đập kính…',4,()=>{G.ev.cc=1;G.inv.binhcc=(G.inv.binhcc||0)+1;noise(40);SFX.glass();say('','Bình cứu hỏa CO2, còn đầy. 🧯')},{kind:'hammer'})});break;
-    case 'down':A.push({t:'Xuống tầng 7 (đang cháy)',s:(G.inv.binhcc?'🧯 có bình cứu hỏa':'⚠️ không có bình cứu hỏa')+' · '+(G.mask>0?'😷 có khẩu trang':'⚠️ không bịt mũi'),ok:true,go:()=>busy('Lao xuống cầu thang…',8,()=>escape('stairs'),{kind:'push'})});break;
+    case 'down':A.push({t:'Nhìn xuống cầu thang tầng 7',s:'',ok:true,go:()=>busy('…',3,()=>{G.stress+=8;say('bad','','Lửa đỏ rực ở chiếu nghỉ tầng 7. Khói đen cuộn lên. Không có đường xuống.',6000)},{kind:'look'})});break;
     case 'd805':case 'd809':case 'd801':door8(o,A);break;
   }
   if(sc==='r805'||sc==='r809'||sc==='r801'){
@@ -88,8 +88,8 @@ function acts8(o,L){const A=[],sc=G.sc;
     case 'pot':A.push({t:'Ăn cháo hành',s:'No · ấm bụng · +máu',ok:!G.ev.chao,go:()=>busy('Húp cháo…',15,()=>{G.ev.chao=1;G.hunger=0;G.hp=Math.min(100,G.hp+15);G.stress-=15;say('','Cháo hành còn ấm. Bà Tư nấu cả đêm cho không ai ăn.')},{kind:'eat'})});break;
     case 'fridge':case 'stove':A.push(lootAct(o,'Lục',8,6));break;
     case 'wc':if(G.ev.tuDead){A.push({t:'Cửa nhà tắm bị phá toang',s:'',ok:true,go:()=>busy('…',3,()=>{G.stress+=15;say('','Bạn không nhìn vào trong. Bạn biết bà Tư ở đó.')},{kind:'look'})});break}
-      A.push({t:G.ev.tuHelped?'Nói chuyện với bà Tư':'Gõ cửa nhà tắm',s:'',ok:true,go:()=>busy('…',3,()=>{if(!G.ev.tuHelped){G.ev.tuHelped=1;rep(10);say('','Bà Tư hé cửa nhà tắm: "Con đuổi tụi nó đi rồi hả? Trời ơi… Ban công nhà bà giáp lô C, có dây thì đu qua được."',8000)}else say('','"Đi đi con, đừng lo cho bà. Bà già rồi."',5000)},{kind:'listen'})});break;
-    case 'win':A.push({t:'Đu dây sang ban công lô C',s:G.inv.day>=1?(G.ev.tuHelped||G.ev.tuDead?'Buộc dây phơi đồ vào lan can':'Bà Tư chưa chỉ chỗ buộc dây'):'Cần dây phơi đồ',ok:G.inv.day>=1&&(G.ev.tuHelped||G.ev.tuDead),go:()=>busy('Buộc dây, trèo qua lan can…',20,()=>escape('balcony'),{kind:'reach'})});break;
+      A.push({t:G.ev.tuHelped?'Nói chuyện với bà Tư':'Gõ cửa nhà tắm',s:'',ok:true,go:()=>busy('…',3,()=>{if(!G.ev.tuHelped){G.ev.tuHelped=1;rep(10);G.food+=4;G.inv.xop=(G.inv.xop||0)+1;say('','Bà Tư hé cửa nhà tắm: "Con đuổi tụi nó đi rồi hả? Trời ơi… Gạo với thùng xốp trồng rau của bà, con lấy đi mà sống." +4 phần ăn, +1 thùng xốp',8000)}else say('','"Đi đi con, đừng lo cho bà. Bà già rồi."',5000)},{kind:'listen'})});break;
+    case 'win':A.push({t:'Nhìn sang lô C',s:'',ok:true,go:()=>busy('…',3,()=>say('bad','','Lô C bên kia cũng bốc khói. Ban công nào cũng có người đứng vẫy khăn.',6000),{kind:'look'})});break;
   }
   return A.filter(Boolean)}
 function door8(o,A){const d=G.doors[o.id],to={d805:'r805',d809:'r809',d801:'r801'}[o.id],inside=bangers(o.id,to).length,outside=bangers(o.id,'f8hall').length;
@@ -121,7 +121,7 @@ Object.assign(LOOT,{
  'r809:toys':[()=>{G.inv.pin+=2;return'Xe điều khiển hỏng — tháo được 2 <b>pin AA</b>. 🪫'}],
  'r809:table':[()=>{G.stress+=6;return'Hai chén cơm còn nguyên, đũa gác ngang. Bữa trưa ngày 1.'}],
  'r801:fridge':[()=>{G.food+=3;G.water+=2;return'Bà Tư trữ hành, trứng vịt muối, hai chai nước. +3 ăn +2L'}],
- 'r801:stove':[()=>{G.gas+=1;G.inv.day+=1;return'Bình gas mini dự phòng, cuộn <b>dây dù</b> bà Tư dùng phơi đồ. 🔥🧵'}],
+ 'r801:stove':[()=>{G.gas+=1;G.inv.day+=1;G.inv.hatrau+=2;return'Bình gas mini dự phòng, cuộn <b>dây dù</b>, hai bó <b>rau muống</b> còn gốc. 🔥🧵🌱'}],
 });
 
 /* kết thúc: ghép câu chuyện theo đường thoát và những gì bạn đã làm */

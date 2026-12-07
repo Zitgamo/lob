@@ -2,15 +2,20 @@
 /* ================= MÀN HÌNH ================= */
 function scr(html,btn,fn){$('box').innerHTML=html+`<button class="go" id="goB">${btn}</button>`;$('scr').classList.remove('off');$('goB').onclick=()=>{ac();fn()}}
 function closeScr(){$('scr').classList.add('off')}
-scr(`<h1>LÔ B · TẦNG 9</h1><p><b>Sài Gòn mất điện. Bạn ở phòng 9.04.</b> Ít nước, ít đồ ăn, một bếp gas mini, 2 chai nước mắm rỗng. Ngoài hành lang có thứ đang đi lại. Ngày 3, tầng 7 sẽ cháy. Đường thoát nằm ở tầng 8 — và ai mở cửa cho bạn ở đó tùy vào cách bạn đối xử với hàng xóm.</p>
-<ul><li><b>Mỗi ván mỗi khác</b>: lượng đồ, giờ cháy, số và loại zombie (trương phình, la hét, con bò…) đều xáo trộn. Bị cắn thì chỉ còn khoảng 3 ngày.</li><li><b>Bấm đồ vật</b> để hiện menu hành động, <b>bấm sàn</b> để đi. Phím: WASD đi, <b>E</b> tương tác.</li>
-<li>Cửa sắt mở được bất cứ lúc nào. Ra ngoài thì lục nhà hàng xóm, tìm đường xuống cầu thang bộ.</li>
-<li><b>Đánh</b>: F / 🧹. <b>Rón rén</b>: C / 🤫 — không tiếng bước, khó bị thấy, đánh lén ×3. <b>Ném chai</b>: G / 🍾 — tiếng vỡ dụ zombie đi chỗ khác.</li>
-<li><b>Ba lô</b> 🎒 (B) và <b>Chế đồ</b> 🛠️ (V): carton Shopee bó tay chống cắn, giáo cán chổi, bẫy lon bia, bom chuông bằng điện thoại cũ, khẩu trang chống khói, đèn pin chế, chốt cửa inox, bình lọc nước.</li>
-<li><b>Zalo</b> 📱 (Z): nhóm cư dân và tin nhắn riêng. Hàng xóm xin giúp, đổi đồ qua <b>giỏ thả dây ngoài cửa sổ</b>. Uy tín trong nhóm quyết định ai chịu giúp bạn.</li>
-<li>Nhà chú Sáu 9.02 không khóa: chạy vào, dụ zombie theo, rồi <b>ra và đóng sập cửa</b> để nhốt chúng. Cho Minh 9.06 nước thì cậu ấy sẽ mở cửa cho bạn trốn.</li></ul>
-<p class="dim" style="font-size:11.5px">Nhân vật & zombie: Universal LPC Spritesheet (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY) — bluecarrot16, JaidynReiman, ElizaWy, BenCreating, Redshrike, wulax, makrohn, MrBeast, Durrani, Evert, TheraHedwig, MuffinElZangano. Chi tiết: spr/CREDITS.txt</p>`,'Bắt đầu',newGame);
-{let has=false;try{has=!!localStorage.getItem('lob_v2')}catch(e){} if(has){const b=document.createElement('button');b.className='go';b.style.background='#2f4a3a';b.textContent='Chơi tiếp ván đang dở';b.onclick=()=>{ac();load()};$('box').appendChild(b)}
- if(location.hash==='#new'){}}
+const todayKey=()=>{const d=new Date();return`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+function startDaily(){const k=todayKey();newGame(+k,k)}
+const bestOf=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+function startScreen(){const b=bestOf('lob_best'),bd=bestOf('lob_best_'+todayKey());
+  scr(`<h1>LÔ B · TẦNG 9</h1><p style="font-size:17px">Sài Gòn mất điện. Lửa từ tầng 7 đang bò lên. Không có đường thoát.<br><b>Bạn sống được bao lâu?</b></p>
+  ${b?`<p class="dim">🏆 Kỷ lục của bạn: <b>${fmtLife(b)}</b></p>`:''}
+  <details class="dim" style="margin-top:6px"><summary>Cách chơi</summary><ul>
+  <li>Bấm đồ vật để làm, bấm sàn để đi. WASD + E trên máy tính.</li>
+  <li>🤫 rón rén (C) · 🧹 đánh (F) · 🍾 ném chai dụ zombie (G) · 🎒 ba lô & 🛠️ chế đồ (B/V) · 📱 Zalo hàng xóm (Z).</li>
+  <li>Lửa lan dần từng phòng, mỗi lần nhanh hơn. Mưa ít dần, đêm nào zombie cũng đông hơn. Gom nước, giữ bình cứu hỏa, trồng rau, dựng bồn hứng mưa — rồi sớm muộn cũng chết. Phá kỷ lục.</li></ul>
+  <p style="font-size:11px">Nhân vật & zombie 3D: Quaternius (CC0). Sprite dự phòng: Universal LPC (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY). Tiếng zombie: Darsycho, ianzazz (CC0). Chi tiết: spr/CREDITS.txt</p></details>`,'Bắt đầu',()=>newGame());
+  const box=$('box'),mk=(txt,bg,fn)=>{const x=document.createElement('button');x.className='go';x.style.background=bg;x.innerHTML=txt;x.onclick=()=>{ac();fn()};box.appendChild(x)};
+  mk(`🗓️ Thử thách hôm nay${bd?` <small style="font-weight:600">· kỷ lục ${fmtLife(bd)}</small>`:''}`,'#6a4a12',startDaily);
+  let has=false;try{has=!!localStorage.getItem('lob_v2')}catch(e){}if(has)mk('Chơi tiếp ván đang dở','#2f4a3a',()=>load());}
+if(new URLSearchParams(location.search).has('daily')){startDaily()}else startScreen();
 
 resize();requestAnimationFrame(loop);

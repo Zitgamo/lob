@@ -1,10 +1,10 @@
 'use strict';
 /* ================= KHÓI ================= */
 function smokeBase(){return cl((G.min-fireAt())/60*2.6,0,260)}
-function smokeEff(sc=G.sc){const b=smokeBase();if(b<=0)return 0;let f=1;
+function smokeEff(sc=G.sc){const b=smokeBase(),fs=fireSmoke(sc);if(b<=0)return fs;let f=1;
   if(sc==='room')f=(G.sealed?.28:.62)-(G.winOpen?.14:0);
   else if(sc==='f8hall')f=1.3;else if(sc!=='hall'){const k=Object.keys(DPAIR).find(k=>DPAIR[k][1]===sc),d=k&&G.doors[k];f=d&&d.open?.85:.45}
-  return cl(b*f,0,100)}
+  return cl(Math.max(b*f,fs),0,100)}
 
 /* ================= HÀNH ĐỘNG ================= */
 const hh=()=>Math.floor(G.min/60)%24,isNight=()=>hh()>=19||hh()<5;
@@ -14,7 +14,8 @@ function noise(v){G.noiseNow=Math.max(G.noiseNow,v);if(G.sc==='room')G.attn+=v*.
   const fh=FLOOR[G.sc];if(G.sc!==fh&&G.sc!=='room'&&v>=35)for(const z of zIn(fh))if(z.st!=='bang'&&Math.random()<.55)sendZ(z,G.sc,R(4,8));}
 function sendZ(z,dest,delay){z.from=z.sc;z.st='pending';z.dest=dest;z.arrive=delay}
 function setGoal(){
-  if(G.ev.cut)G.goal='Mở cửa cầu thang bộ. Đi xuống.';
+  if(fireAt_('room')>0)G.goal='Căn 9.04 đang cháy. Dập lửa hoặc tìm chỗ khác mà sống.';else if(G.fireN)G.goal=`Lửa đã lan ${G.fireN} lần. Gom nước, giữ bình cứu hỏa — sống được bao lâu thì sống.`;
+  else if(G.ev.cut)G.goal='Cầu thang mở. Tầng 8 có đồ, có người — và lửa đang lên từ tầng 7.';
   else if(G.kim)G.goal='Cắt xích cửa cầu thang bộ cuối hành lang.';
   else if(G.ev.sawChain)G.goal='Cầu thang bị xích. Tìm kìm cộng lực — chú Sáu 9.02 sửa xe.';
   else if(smokeBase()>0)G.goal='Khói đang lên. Dán kín khe cửa để cầm cự — rồi tìm đường xuống cầu thang bộ.';
@@ -22,6 +23,7 @@ function setGoal(){
 function acts(o){
   const A=[],sc=G.sc,L=lootAct(o);
   if(o.id==='bag')return bagActs();
+  A.push(...fireActs());
   if(sc==='room')switch(o.id){
   case 'bed':
     A.push({t:'Ngủ',s:'Ngủ tới khi hết mệt · thời gian trôi nhanh',ok:G.tired>25,go:()=>{const h=Math.max(2,Math.round(G.tired/11));busy(`Ngủ ${h} tiếng…`,h*60,()=>{G.tired=Math.max(0,G.tired-h*11);G.stress-=8;say('',`Bạn ngủ được ${h} tiếng.${G.heat>60?' Nóng, mồ hôi ướt gối.':''}`)},{sleep:true})}});
@@ -32,7 +34,7 @@ function acts(o){
   case 'win':
     A.push({t:G.curtain?'Vén rèm':'Kéo rèm',s:G.curtain?'Sáng hơn · lộ ánh sáng ban đêm':'Tối lại',ok:true,go:()=>busy('Kéo rèm…',2,()=>{G.curtain=!G.curtain},{kind:'reach'})});
     A.push({t:G.winOpen?'Đóng kính cửa sổ':'Mở kính cửa sổ',s:G.winOpen?'Kín hơn · nóng lên':`Gió lùa · mát hơn${G.rain?' · mưa tạt vào rất mát':''} · thông bớt khói`,ok:true,go:()=>busy('Đẩy kính…',3,()=>{G.winOpen=!G.winOpen;noise(6);if(G.winOpen){G.heat=Math.max(0,G.heat-5);say('',G.rain?'Hơi mưa tạt vào, mát lạnh.':isNight()?'Gió đêm lùa vào. Dễ thở hơn.':'Gió nóng hầm hập, nhưng còn hơn không.')}},{kind:'reach'})});
-    A.push(...basketActs());
+    A.push(...basketActs());A.push(...baseActs());
     A.push({t:'Nhìn ra ngoài',s:'Xem tình hình',ok:true,go:()=>busy('Nhìn qua song sắt…',10,()=>{G.stress+=4;say('',smokeBase()>0?'Khói đen cuồn cuộn từ mấy ô cửa sổ tầng 7. Không có xe cứu hỏa.':pick(isNight()?['Sài Gòn tối om. Xa xa có đám cháy hướng Chợ Lớn.','Dưới hẻm, mấy cái bóng đứng im giữa đường.']:['Đường Trần Hưng Đạo vắng tanh. Một con chó chạy ngang.','Khói đen bốc lên từ hướng chợ An Đông.']))},{kind:'look'})});
     A.push({t:'Hứng nước mưa',s:G.rain?`Thò thau qua song sắt · ${G.loc?'+5L nước sạch (có bình lọc)':'+3L nước mưa chưa lọc'}`:'Chỉ khi trời mưa',ok:G.rain,go:()=>{G.ent.tub.on=true;busy('Hứng nước…',40,()=>{G.ent.tub.lv=0;if(G.loc){G.water+=5;say('','Nước mưa chảy qua bình lọc. +5 lít nước sạch.')}else{G.inv.nuocban+=3;say('','+3 lít nước mưa — chưa lọc. Uống thẳng dễ đau bụng. Đun sôi hoặc chế bình lọc.')}},{kind:'tub'})}});
     if(L)A.push(lootAct(o,'Gỡ giá phơi đồ',10,6));
@@ -102,7 +104,7 @@ function acts(o){
   if(['f8hall','r805','r809','r801'].includes(sc))A.push(...acts8(o,L));
   return A.filter(Boolean);
 }
-function bagActs(){const A=[];
+function bagActs(){const A=[...fireActs()];
   const nr=RECIPES.filter(r=>hasAll(r.need)&&(!r.ok||r.ok())).length;
   A.push({t:'🛠️ Chế đồ',s:`${RECIPES.length} công thức · ${nr} món làm được ngay`,ok:true,go:()=>{closeMenu();openCraft()}});
   if(G.wpns.length>1)A.push({t:'Đổi vũ khí',s:G.wpns.map(w=>WPN[w].ic+' '+WPN[w].n+(w===G.wpn?' ✓':'')).join(' · '),ok:true,go:()=>{const i=G.wpns.indexOf(G.wpn);G.wpn=G.wpns[(i+1)%G.wpns.length];SFX.ok();say('','Cầm '+WPN[G.wpn].n+'.',2000)}});
@@ -125,6 +127,7 @@ function releaseBangers(did){const hl=DPAIR[did][0];for(const z of G.z)if(!z.dea
 
 /* ================= ĐỔI CẢNH ================= */
 function goScene(to,slam){
+  if(fireBlocks(to)){say('bad','','🔥 Lửa chặn kín cửa. Không vào được.',3000);SFX.hurt();return}
   const from=G.sc;SFX.door();
   for(const z of zIn(from))if(z.st==='chase'&&Math.hypot(z.x-G.p.x,z.y-G.p.y)<420)sendZ(z,to,R(1.5,3.5));
   const did=DOOR[from+'|'+to];

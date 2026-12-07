@@ -6,14 +6,14 @@ function Z(sc,x,y,o={}){const T=ZTYPES[o.type||'walker'];const hp=o.hp||T.hp;ret
 const FIRE=2*1440+14*60; // mặc định: ngày 3, 14:00 (mỗi ván xáo lại)
 const fireAt=()=>G.fireAt||FIRE,minhDay=()=>G.minhDay||4;
 function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function newGame(seed){
+function newGame(seed,daily){
   seed=seed||+(new URLSearchParams(location.search).get('seed'))||Math.floor(Math.random()*9000)+1000;const r=rng32(seed),pk=a=>a[Math.floor(r()*a.length)];
   // mỗi ván: lượng đồ, giờ cháy, ngày Minh biến, số & loại zombie khác nhau
   const water=9+Math.floor(r()*6),food=4+Math.floor(r()*5),gas=2+Math.floor(r()*3);
   const hallZ=[Z('hall',515,698,{dir:'up',st:'idle'})],nz=Math.floor(r()*3);
   for(let i=0;i<nz;i++)hallZ.push(Z('hall',[650,600,690][i],[706,700,712][i],{dir:'up',st:'idle',type:pk(['walker','walker','bloat','shrieker'])}));
   const extra=[];if(r()<.35)extra.push(Z('r902',700,600,{st:'idle',name:'Chú Sáu',dir:'left',hp:70}));
-  G={seed,sc:'room',min:8*60,day:1,speed:1,over:false,busy:null,fireAt:(2*1440)+(10+Math.floor(r()*10))*60,minhDay:r()<.3?5:4,
+  G={seed,daily:daily||null,sc:'room',min:8*60,day:1,speed:1,over:false,busy:null,fireAt:(2*1440)+(10+Math.floor(r()*10))*60,minhDay:r()<.3?5:4,
      p:{x:560,y:700,tx:560,ty:700,dir:'down',wt:0,anim:null,animT:0,hurt:0,blink:3},
      hunger:20,thirst:20,tired:15,stress:25,heat:30,hp:100,
      water,food,gas,bat:55+Math.floor(r()*30),boards:0,inv:newInv(),stats:{},armor:0,wpn:'broom',wpns:['broom'],traps:[],torch:0,loc:0,kim:false,sneak:false,

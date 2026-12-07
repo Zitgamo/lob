@@ -21,7 +21,7 @@ const SFX={knock:(p=0)=>{nz(.12,.5,400,0,p);nz(.12,.5,400,.22,p);nz(.12,.5,400,.
  chain:()=>{for(let i=0;i<4;i++)tone(R(1800,2600),.05,'square',.03,i*.07)},pick:()=>{tone(520,.06,'triangle',.08);tone(780,.08,'triangle',.08,.06)},
  glass:(p=0)=>{nz(.35,.5,5000,0,p,'highpass');for(let i=0;i<6;i++)tone(R(2500,5200),.12,'triangle',.05,i*.03,p)},whoosh:()=>nz(.25,.12,1200,0,0,'bandpass'),
  cough:()=>{nz(.18,.35,900);nz(.15,.3,800,.25)},tape:()=>nz(.45,.18,3500,0,0,'highpass')};
-function ambient(){if(!AC)return;const E=G.ent;loopSnd('rain',G.rain,.05,1400,'bandpass');loopSnd('fan',G.sc==='room'&&E.fan.spd>.3,.025*E.fan.spd,180,'lowpass');loopSnd('fire',G.sc==='room'&&E.stove.fire>.1,.04,3500,'highpass');loopSnd('smoke',smokeEff()>10,.015+smokeEff()/100*.03,300,'lowpass')}
+function ambient(){if(!AC)return;const E=G.ent;loopSnd('rain',G.rain,.05,1400,'bandpass');loopSnd('fan',G.sc==='room'&&E.fan.spd>.3,.025*E.fan.spd,180,'lowpass');loopSnd('fire',G.sc==='room'&&E.stove.fire>.1,.04,3500,'highpass');loopSnd('blaze',(G.fires&&(G.fires[G.sc]||0)>0),.06+(G.fires&&G.fires[G.sc]||0)*.08,2500,'highpass');loopSnd('smoke',smokeEff()>10,.015+smokeEff()/100*.03,300,'lowpass')}
 
 
 /* Tiếng zombie thật (CC0, OpenGameArt: Darsycho, ianzazz). Chưa tải xong thì dùng tiếng tổng hợp. */
