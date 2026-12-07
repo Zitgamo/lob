@@ -23,7 +23,9 @@ function setGoal(){
 function acts(o){
   const A=[],sc=G.sc,L=lootAct(o);
   if(o.id==='bag')return bagActs();
-  A.push(...fireActs());
+  A.push(...refActs(),...fireActs());if(o.id==='win'&&G.sc!=='room')A.push(...baseActs());
+  if(G.sc==='r805'&&o.id==='hanh'&&gone('hanh'))return[...A,{t:mate('hanh')?'Cô Hạnh đang ở chỗ bạn':'Chỉ còn chiếc ghế mây cháy xém',s:'',ok:false,go:()=>{}}];
+  if(G.sc==='r801'&&o.id==='wc'&&gone('tu'))return[...A,{t:mate('tu')?'Bà Tư đang ở chỗ bạn':'Cửa nhà tắm mở toang. Không còn ai.',s:'',ok:false,go:()=>{}}];
   if(sc==='room')switch(o.id){
   case 'bed':
     A.push({t:'Ngủ',s:'Ngủ tới khi hết mệt · thời gian trôi nhanh',ok:G.tired>25,go:()=>{const h=Math.max(2,Math.round(G.tired/11));busy(`Ngủ ${h} tiếng…`,h*60,()=>{G.tired=Math.max(0,G.tired-h*11);G.stress-=8;say('',`Bạn ngủ được ${h} tiếng.${G.heat>60?' Nóng, mồ hôi ướt gối.':''}`)},{sleep:true})}});
@@ -104,7 +106,7 @@ function acts(o){
   if(['f8hall','r805','r809','r801'].includes(sc))A.push(...acts8(o,L));
   return A.filter(Boolean);
 }
-function bagActs(){const A=[...fireActs()];
+function bagActs(){const A=[...refActs(),...fireActs()];
   const nr=RECIPES.filter(r=>hasAll(r.need)&&(!r.ok||r.ok())).length;
   A.push({t:'🛠️ Chế đồ',s:`${RECIPES.length} công thức · ${nr} món làm được ngay`,ok:true,go:()=>{closeMenu();openCraft()}});
   if(G.wpns.length>1)A.push({t:'Đổi vũ khí',s:G.wpns.map(w=>WPN[w].ic+' '+WPN[w].n+(w===G.wpn?' ✓':'')).join(' · '),ok:true,go:()=>{const i=G.wpns.indexOf(G.wpn);G.wpn=G.wpns[(i+1)%G.wpns.length];SFX.ok();say('','Cầm '+WPN[G.wpn].n+'.',2000)}});

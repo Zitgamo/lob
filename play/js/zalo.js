@@ -4,11 +4,11 @@
    Uy tín (rep) quyết định ai chịu đổi đồ với bạn. Đổi đồ qua GIỎ THẢ DÂY ngoài cửa sổ.
    Thêm tin nhắn / hàng xóm mới: thêm một mục vào ZNPC / ZEV / ZASK. */
 const ZNPC={group:{n:'Cư dân Lô B',av:'🏢'},bql:{n:'BQL Chung cư',av:'🏢'},tuan:{n:'Anh Tuấn 10.03',av:'🧔'},hanh:{n:'Cô Hạnh 8.05',av:'👵'},
-  minh:{n:'Minh 9.06',av:'🧑‍🎓'},na:{n:'Bé Na 8.09',av:'👧'},ong:{n:'Ông 2.03',av:'👴'},c312:{n:'Cư dân 3.12',av:'🙋'},c702:{n:'Cư dân 7.02',av:'🔥'},me:{n:'Bạn',av:'🙂'}};
+  minh:{n:'Minh 9.06',av:'🧑‍🎓'},na:{n:'Bé Na 8.09',av:'👧'},ong:{n:'Ông 2.03',av:'👴'},tu:{n:'Bà Tư 8.01',av:'👵'},c312:{n:'Cư dân 3.12',av:'🙋'},c702:{n:'Cư dân 7.02',av:'🔥'},me:{n:'Bạn',av:'🙂'}};
 const atT=(d,h)=>(d-1)*1440+h*60;
 const NEED_TXT=o=>Object.entries(o).map(([k,v])=>k==='water'?`${v}L nước`:k==='food'?`${v} phần ăn`:k==='gas'?`${v} bình gas`:`${v} ${(ITEMS[k]||{n:k}).n.toLowerCase()}`).join(' + ');
 function zl(){return G.zl||(G.zl={msgs:[],unread:{},rep:0,done:{},ask:{},basket:null,posted:{},q:[]})}
-function zpost(ch,from,text,opt={}){const Z=zl();Z.msgs.push({ch,from,text,min:G.min});if(from!=='me'){Z.unread[ch]=(Z.unread[ch]||0)+1;
+function zpost(ch,from,text,opt={}){if(G.npcDead&&G.npcDead[from])return;const Z=zl();Z.msgs.push({ch,from,text,min:G.min});if(from!=='me'){Z.unread[ch]=(Z.unread[ch]||0)+1;
     if(G.bat>0&&!opt.quiet){SFX.zalo();const who=ch==='group'?'Nhóm · '+ZNPC[from].n:ZNPC[from].n;say('z','💬 Zalo · '+who,text.length>90?text.slice(0,88)+'…':text,5500);if(G.sc==='room')noise(5)}}
   if(zOpen)renderZalo()}
 function rep(v,why){const Z=zl();Z.rep=cl(Z.rep+v,-100,100);if(why&&zOpen)renderZalo()}

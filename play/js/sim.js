@@ -148,10 +148,10 @@ function tick(m){
     if(want>nb&&Math.random()<h*1.5){const z=G.z.find(z=>!z.dead&&z.sc==='hall'&&z.st==='wander');if(z){z.st='bang';z.door='d904';[z.x,z.y]=BANGPOS['d904@hall'];z.bangT=R(2,5)}else{const nz=Z('hall',400,720);nz.st='bang';nz.door='d904';G.z.push(nz)}SFX.groan();if(!nb)say('bad','','Tiếng dép lê dừng lại ngay trước cửa 9.04.')}
     if(want<nb-1&&Math.random()<h*.6){const z=bangers('d904')[0];if(z){z.st='wander';z.x=600;z.y=760}}}
   // mưa
-  G.rainT-=m;if(G.rainT<=0){G.rain=!G.rain&&Math.random()<.45*(1-(G.drought||0))&&hr>=13&&hr<=19;G.rainT=G.rain?R(60,150):R(120,300);if(G.rain)say('','Trời đổ mưa. Tiếng mưa che hết mọi tiếng động.')}
+  G.rainT-=m;if(G.rainT<=0){G.rain=!G.rain&&envRand()<.45*(1-(G.drought||0))&&hr>=13&&hr<=19;G.rainT=G.rain?envR(60,150):envR(120,300);if(G.rain)say('','Trời đổ mưa. Tiếng mưa che hết mọi tiếng động.')}
   if(G.rain)G.attn=Math.max(0,G.attn-h*4);
   // ban đêm thêm zombie bò ra từ giếng thang máy
-  G.spawnT=(G.spawnT||0)+m;if(G.spawnT>=60){G.spawnT=0;if(night&&zIn('hall').length<3&&Math.random()<.3){G.z.push(Z('hall',540,700,{type:pick(['walker','crawler','crawler','bloat','shrieker'])}));if(G.sc==='hall')say('bad','','Tiếng cào sột soạt trong giếng thang máy… thêm một con.',4000)}}
+  G.spawnT=(G.spawnT||0)+m;if(G.spawnT>=60){G.spawnT=0;if(night&&zIn('hall').length<3&&envRand()<.3){G.z.push(Z('hall',540,700,{type:pick(['walker','crawler','crawler','bloat','shrieker'])}));if(G.sc==='hall')say('bad','','Tiếng cào sột soạt trong giếng thang máy… thêm một con.',4000)}}
   // cốt truyện
   zTick();if(zOpen)G.lightNow=Math.max(G.lightNow,15);
   if(G.day>=2&&hr>=15&&!G.ev.minhKnock){G.ev.minhKnock=1;SFX.knock();if(inRoom){say('','Cốc cốc cốc. Có người gõ cửa. (bấm vào cửa)',8000);G.ent.bubble={t:'Anh 9.04 ơi… em Minh 9.06 đây. Em hết nước rồi, cho em xin một ít…',life:14,feet:true}}else say('','Minh 9.06 thò đầu ra: "Anh ơi… cho em xin ít nước…" rồi đóng cửa lại.',6000)}

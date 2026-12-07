@@ -69,7 +69,7 @@ function draw(t){
   if(G.sc==='hall'&&dayAmt>.1){const[x,y]=toScr(510,200);const gr=g.createRadialGradient(x,y,10,x,y,520*S);gr.addColorStop(0,`rgba(255,240,210,${.22*dayAmt})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   E.glow&&E.glow();drawBasket();
   // nhân vật + zombie theo độ sâu
-  const list=[{y:G.p.y,f:drawHero}];if(G.na&&G.na.sc===G.sc)list.push({y:G.na.y,f:drawNa});for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
+  const list=[{y:G.p.y,f:drawHero}];if(G.na&&G.na.sc===G.sc)list.push({y:G.na.y,f:drawNa});if(G.mates&&G.home===G.sc)list.push({y:0,f:drawMates});for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
   drawTraps();
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   // đèn pin: hành lang tối, và mọi nơi ngoài phòng khi trời tối

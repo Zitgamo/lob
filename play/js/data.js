@@ -36,9 +36,9 @@ const RECIPES=[
  {id:'chot',n:'Chốt cửa inox',ic:'🔩',need:{inox:1,ocvit:2},mins:15,
   d:'Bắt vít thanh inox ngang cửa. Lắp ở cửa nhà mình (+40) hoặc cửa 9.02 / 9.06.',make(){G.inv.chot++;return'Thanh chốt inox. Lắp từ menu cửa.'}},
  {id:'rau',n:'Thùng xốp trồng rau muống',ic:'🌱',need:{xop:1,cat:1,hatrau:1,water:2},mins:30,
-  d:'Đặt ở cửa sổ phòng 9.04. Tưới mỗi ngày 1L, 2 ngày hái được 3 phần ăn. Bỏ quá 36 giờ là héo.',ok:()=>!G.garden||G.garden.dead,make(){G.garden={stage:0,watered:G.min,grow:G.min};return'Thùng xốp đầy đất cát, cắm mấy gốc rau muống. Đặt cạnh cửa sổ.'}},
+  d:'Đặt ở cửa sổ đang đứng (9.04, 8.01, 8.09). Tưới mỗi ngày 1L, 2 ngày hái được 3 phần ăn. Bỏ quá 36 giờ là héo.',ok:()=>(!G.garden||G.garden.dead)&&SC[G.sc].obj.some(o=>o.id==='win'),make(){G.garden={sc:G.sc,stage:0,watered:G.min,grow:G.min};return'Thùng xốp đầy đất cát, cắm mấy gốc rau muống. Đặt cạnh cửa sổ.'}},
  {id:'bon',n:'Bồn hứng mưa ban công',ic:'🛢️',need:{chainhua:2,day:1,bangkeo:1},mins:25,
-  d:'Treo ngoài song sắt. Trời mưa là tự hứng nước (chưa lọc), không cần đứng canh.',ok:()=>!G.rainCatch,make(){G.rainCatch=1;return'Hai can nhựa cắt miệng, buộc dây treo ngoài song sắt.'}},
+  d:'Treo ở cửa sổ đang đứng. Trời mưa là tự hứng nước (chưa lọc), không cần đứng canh.',ok:()=>!G.rainCatch&&SC[G.sc].obj.some(o=>o.id==='win'),make(){G.rainCatch=G.sc;return'Hai can nhựa cắt miệng, buộc dây treo ngoài song sắt.'}},
  {id:'loc',n:'Bình lọc nước',ic:'🚰',need:{chainhua:1,cat:1,khan:1},mins:20,
   d:'Chai nhựa cắt đáy, lớp cát, lớp khăn. Hứng mưa được 5L thay vì 3L.',ok:()=>!G.loc,make(){G.loc=1;return'Bình lọc nước tự chế. Nước ra trong, hơi mùi cát.'}},
 ];

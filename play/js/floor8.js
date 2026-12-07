@@ -79,7 +79,7 @@ function acts8(o,L){const A=[],sc=G.sc;
     case 'desk':A.push(lootAct(o,'Xem',5,2));break;
   }
   if(sc==='r809')switch(o.id){
-    case 'beds':if(!G.ev.naHelped&&!G.ev.naIgnored&&!G.na)A.push({t:'Gọi khẽ "Na ơi"',s:'',ok:true,go:()=>busy('…',3,()=>{G.na={x:G.p.x-30,y:G.p.y,trail:[]};say('','Một bé gái chui ra từ lều chăn dưới giường. "Chú là chú 9.04 hả?" 👧',6000)},{kind:'listen'})});
+    case 'beds':if(!G.ev.naHelped&&!G.ev.naIgnored&&!G.na&&!gone('na'))A.push({t:'Gọi khẽ "Na ơi"',s:'',ok:true,go:()=>busy('…',3,()=>{G.na={x:G.p.x-30,y:G.p.y,trail:[]};say('','Một bé gái chui ra từ lều chăn dưới giường. "Chú là chú 9.04 hả?" 👧',6000)},{kind:'listen'})});
       if(G.ev.naIgnored)A.push({t:'Nhìn chiếc giường trống',s:'',ok:true,go:()=>busy('…',3,()=>{G.stress+=10;say('','Tờ giấy kẹp dưới gối, nét chữ lớp 2: "Con đi tìm ba mẹ."',7000)},{kind:'look'})});A.push(lootAct(o,'Lục',10,4));break;
     case 'toys':case 'table':A.push(lootAct(o,'Lục',8,4));break;
     case 'win':A.push({t:'Nhìn ra cửa sổ',s:'',ok:true,go:()=>busy('…',3,()=>say('','Sợi dây phơi đồ của bạn vẫn còn buộc ở song sắt. Cái giỏ nằm lăn dưới sàn.'),{kind:'look'})});break;

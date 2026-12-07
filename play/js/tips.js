@@ -20,7 +20,7 @@ function tipsTick(){if(!G||G.over)return;G.tips=G.tips||{};
 function tipFire(){if(G.tips)delete G.tips.fire}
 function drawTips(){if(!tipNow||G.busy)return;const T=tipNow.T,t=performance.now()/1000,bob=Math.sin(t*5)*6;let x,y;
   document.querySelectorAll('#btns button').forEach(b=>b.classList.toggle('tip',!!T.btn&&b.id===T.btn));
-  if(T.btn){const el=$(T.btn).getBoundingClientRect();x=el.left+el.width/2;y=el.top-12}
+  if(T.btn){const el=$(T.btn).getBoundingClientRect(),top=$('btns').getBoundingClientRect().top;x=el.left+el.width/2;y=top-8}
   else if(T.z){const z=zIn(G.sc).sort((a,b)=>Math.hypot(a.x-G.p.x,a.y-G.p.y)-Math.hypot(b.x-G.p.x,b.y-G.p.y))[0];if(!z)return;[x,y]=toScr(z.x,z.y-55*kAt(G.sc,z.y))}
   else{const o=SC[G.sc].obj.find(o=>o.id===T.obj);if(!o)return;[x,y]=toScr((o.r[0]+o.r[2])/2,o.r[1]);y=Math.max(y,110)}
   g.save();g.fillStyle='#ffd36b';g.beginPath();g.moveTo(x,y+bob);g.lineTo(x-11,y-16+bob);g.lineTo(x+11,y-16+bob);g.closePath();g.fill();
