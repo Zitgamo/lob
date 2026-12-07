@@ -1,0 +1,4 @@
+Character sprites: Universal LPC Spritesheet Character Generator
+https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+Authors: ??, Benjamin K. Smith (BenCreating), Durrani, Eliza Wyatt (ElizaWy), ElizaWy, Evert, JaidynReiman, Johannes Sjölund (wulax), Manuel Riecke (MrBeast), Matthew Krohn (makrohn), MuffinElZangano, Stephen Challener (Redshrike), TheraHedwig, bluecarrot16
+Licenses: CC-BY, CC-BY 3.0, CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0
