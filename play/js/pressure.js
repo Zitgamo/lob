@@ -21,6 +21,12 @@ function pressureTick(m){const h=m/60,hr=hh(),F=fires();
   // đứng trong đám cháy
   const fi=F[G.sc]||0;if(fi>0){G.hp-=h*28*fi;G.heat=Math.min(100,G.heat+h*30*fi);
     if(G.sc==='room'&&fi>.45&&Math.random()<h*1.2){const k=pick(['food','water','gas']);if(G[k]>0){G[k]--;say('bad','',k==='food'?'Thùng mì bén lửa. Mất một phần ăn.':k==='water'?'Can nhựa chảy nhão. Mất 1 lít nước.':'Bình gas mini nổ đánh bụp!',3500);if(k==='gas'){G.hp-=12;noise(60)}}}}
+  // lửa thiêu zombie: chậm, nhưng chắc — dụ tụi nó vào phòng đang cháy là một cách
+  for(const z of G.z){if(z.dead)continue;const zf=F[z.sc]||0;z.burn=zf>0;if(!zf)continue;z.hp-=h*80*zf;
+    if(z.hp<=0){z.dead=true;z.deadT=0;z.burnt=1;G.stats.burned=(G.stats.burned||0)+1;
+      if(z.sc===G.sc){fx(z.type==='bloat'?'BÙNG!':'🔥',z.x,z.y-160,'#ffb347');if(z.type==='bloat'){nz(.5,.6,300);G.hp-=Math.hypot(z.x-G.p.x,z.y-G.p.y)<120?10:0}
+        say('',z.type==='bloat'?'Con trương phình bén lửa, nổ bùng thành quả cầu lửa.':pick(['Nó vẫn lết tới, người bốc cháy — rồi đổ sập.','Mùi thịt cháy khét lẹt. Một con nữa nằm xuống trong lửa.']),3500)}
+      else if(zf>.3&&Math.random()<.5)say('','Từ phía '+(SC[z.sc]?SC[z.sc].n.toLowerCase():'xa')+' vọng lại tiếng gào lẫn tiếng lửa nổ lách tách.',3000)}}
   // zombie mỗi đêm một đông
   if(hr===20&&G.lastWave!==G.day){G.lastWave=G.day;const n=1+Math.floor(G.day/2);let put=0;
     for(let i=0;i<n;i++){const sc=G.ev.f8&&Math.random()<.4?'f8hall':'hall';if((F[sc]||0)>.5)continue;
@@ -46,6 +52,10 @@ function drawFire(){const fi=fireAt_(G.sc);const t=performance.now()/1000;
   for(let i=0;i<22;i++){const x=(i/21)*W+Math.sin(t*2+i)*12,h=(60+Math.sin(t*9+i*1.7)*25+Math.sin(t*4+i)*15)*fi*(H/700);
     const gr=g.createLinearGradient(x,H,x,H-h);gr.addColorStop(0,'rgba(255,230,120,.95)');gr.addColorStop(.5,'rgba(255,120,20,.7)');gr.addColorStop(1,'rgba(200,30,0,0)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x-26,H);g.quadraticCurveTo(x-10,H-h*.6,x+Math.sin(t*7+i)*8,H-h);g.quadraticCurveTo(x+12,H-h*.5,x+26,H);g.fill()}
+  // zombie đang cháy
+  for(const z of zIn(G.sc)){if(!z.burn||z.dead)continue;const[zx,zy]=toScr(z.x,z.y),k=kAt(G.sc,z.y)/3.4*S;
+    for(let j=0;j<5;j++){const fx_=zx+(j-2)*9*k,fh=(40+Math.sin(t*11+j*2)*14)*k;const gr=g.createLinearGradient(fx_,zy,fx_,zy-fh*3);gr.addColorStop(0,'rgba(255,220,110,.85)');gr.addColorStop(.6,'rgba(255,110,20,.6)');gr.addColorStop(1,'rgba(200,30,0,0)');
+      g.fillStyle=gr;g.beginPath();g.moveTo(fx_-10*k,zy-20*k);g.quadraticCurveTo(fx_,zy-fh*2,fx_+Math.sin(t*8+j)*6*k,zy-fh*3);g.quadraticCurveTo(fx_+6*k,zy-fh*1.5,fx_+10*k,zy-20*k);g.fill()}}
   // tàn lửa bay
   g.fillStyle='rgba(255,200,90,.9)';for(let i=0;i<30*fi;i++){const ph=(t*.4+i*.137)%1,x=(i*97%W)+Math.sin(t+i)*20,y=H-ph*H*.8;g.fillRect(x,y,2,2)}}
 /* điểm & kỷ lục */
