@@ -63,9 +63,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="hint">RÊ ĐÈN PIN</div>
 <div id="title"><h1>LÔ B</h1><p>Đừng mở cửa</p></div>
 <nav id="menu">
-  <a href="ch0/" class="hot"><span>Chapter 0 · Phòng 9.04</span><small>Kẹt trong phòng ngủ 7 ngày. Đếm từng lít nước.</small></a>
-  <a href="ch1/"><span>Chapter 1 · Hành lang tầng 9</span><small>Ra khỏi phòng. Lục nhà hàng xóm. Tìm đường xuống.</small></a>
-  <div class="c">Game miễn phí, chơi ngay trên trình duyệt · điện thoại hoặc máy tính<br>Nhân vật: Universal LPC Spritesheet (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY)</div>
+  <a href="play/" class="hot" id="startA"><span>Bắt đầu · Phòng 9.04</span><small>Mất điện. 12 lít nước. Ngày 3, tầng 7 sẽ cháy.</small></a>
+  <div class="c">Game miễn phí, chơi ngay trên trình duyệt · điện thoại hoặc máy tính · tự lưu<br>Nhân vật: Universal LPC Spritesheet (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY)</div>
 </nav>
 <button id="skip">Bỏ qua ▸</button>
 <button id="mute">🔊</button>
@@ -224,6 +223,7 @@ function draw(dt){
   g.globalAlpha=.9;const ox=Math.random()*160,oy=Math.random()*160;g.fillStyle=g.createPattern(grain,'repeat');g.save();g.translate(-ox,-oy);g.fillRect(ox,oy,W+160,H+160);g.restore();g.globalAlpha=1;
 }
 requestAnimationFrame(frame);
+try{if(localStorage.getItem('lob_v2')){const a=$('startA');a.querySelector('span').textContent='Chơi tiếp';a.querySelector('small').textContent='Ván đang dở vẫn còn lưu trên máy này.'}}catch(e){}
 }
 </script>
 </body>
