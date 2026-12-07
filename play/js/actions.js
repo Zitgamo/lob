@@ -146,7 +146,7 @@ function attack(){if(!G||G.over||G.busy||G.atkCd>0)return;ac();const p=G.p,w=WPN
     if(hit){SFX.hit();G.shake=.25}},200)}
 let aiming=false;
 function toggleAim(){if(!G||G.over||G.busy)return;if(G.inv.chai<1){say('','Không còn chai nào để ném. Lục tủ lạnh, tủ chén…',2500);return}aiming=!aiming;$('thr').classList.toggle('on',aiming);if(aiming)say('','Bấm vào chỗ muốn ném chai — tiếng vỡ sẽ dụ zombie tới đó.',3000)}
-function throwAt(ix,iy){aiming=false;$('thr').classList.remove('on');const[tx,ty]=SC[G.sc].walk.clamp(ix,iy);G.inv.chai--;faceTo(tx-G.p.x,ty-G.p.y);G.p.anim='atk';G.p.animT=0;SFX.whoosh();
+function throwAt(ix,iy){G.stats.thrown=(G.stats.thrown||0)+1;aiming=false;$('thr').classList.remove('on');const[tx,ty]=SC[G.sc].walk.clamp(ix,iy);G.inv.chai--;faceTo(tx-G.p.x,ty-G.p.y);G.p.anim='atk';G.p.animT=0;SFX.whoosh();
   G.proj={x0:G.p.x,y0:G.p.y-40,x1:tx,y1:ty,t:0}}
 function landProj(){const pr=G.proj;G.proj=null;SFX.glass((pr.x1-G.p.x)/350);fx('CHOANG!',pr.x1,pr.y1-60,'#cfe3ff');G.ring={x:pr.x1,y:pr.y1,t:0};
   for(const z of zIn(G.sc)){if(z.st==='dormant'&&Math.hypot(z.x-pr.x1,z.y-pr.y1)>250)continue;if(z.st!=='chase'&&z.st!=='bang'&&Math.hypot(z.x-pr.x1,(z.y-pr.y1)*1.3)<620){z.st='investigate';z.tx=pr.x1+R(-30,30);z.ty=pr.y1+R(-20,20);z.inv=R(6,10);SFX.groan((z.x-G.p.x)/350)}}}

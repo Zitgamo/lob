@@ -76,7 +76,7 @@ function updateZ(dt){
     z.hurtT=Math.max(0,z.hurtT-dt);z.atkT=Math.max(0,z.atkT-dt);z.swing=Math.max(0,(z.swing||0)-dt);
     if(z.st==='pending'){z.arrive-=dt;if(z.arrive<=0){const via=DOOR[z.from+'|'+z.dest];
         if(z.dest==='room'||(via&&via!=='d904'&&!G.doors[via].open)){ // cửa đóng: đứng lại đập cửa
-          const side=z.from;z.sc=side;z.st='bang';z.door=via;[z.x,z.y]=BANGPOS[via+'@'+side];z.bangT=R(1,3);
+          const side=z.from;z.sc=side;z.st='bang';if(side==='r902'||side==='r906'){G.stats=G.stats||{};G.stats.trapped=(G.stats.trapped||0)+1}z.door=via;[z.x,z.y]=BANGPOS[via+'@'+side];z.bangT=R(1,3);
           if(G.sc===z.dest||G.sc===side){SFX.bang();G.shake=.3}}
         else{const e=ENTRY[z.from+'>'+z.dest]||[505,720];z.sc=z.dest;[z.x,z.y]=e;z.st='chase';if(G.sc===z.dest){SFX.groan();say('bad','','Nó theo vào!',2500)}}}
       continue}
@@ -157,13 +157,13 @@ function tick(m){
   if(G.hp<=0)return die(smk>45?'Ngạt khói. Khói đen từ tầng 7 lấp đầy '+SC[G.sc].n.toLowerCase()+'.':G.thirst>90?'Chết khát.':G.heat>85?'Sốc nhiệt. Sài Gòn tháng Tư, không điện, không quạt.':'Kiệt sức. Nằm xuống và không dậy nữa.');
 }
 function save(){try{if(!G||G.over)return;const c=JSON.parse(JSON.stringify(G));c.busy=null;c.p.anim=null;c.fx=[];c.proj=null;localStorage.setItem('lob_v2',JSON.stringify(c))}catch(e){}}
-function load(){try{const c=JSON.parse(localStorage.getItem('lob_v2')||'null');if(!c)return false;G=c;G.inv=Object.assign(newInv(),G.inv||{});if(G.carton)G.inv.carton+=G.carton;if(G.chai)G.inv.chai+=G.chai;if(G.bangkeo)G.inv.bangkeo+=G.bangkeo;if(G.khan)G.inv.khan+=G.khan;G.traps=G.traps||[];G.wpns=G.wpns||[G.wpn];G.busy=null;frame();closeScr();$('sneak').classList.toggle('on',!!G.sneak);say('','Đã tải lại ván đang chơi.');return true}catch(e){return false}}
+function load(){try{const c=JSON.parse(localStorage.getItem('lob_v2')||'null');if(!c)return false;G=c;G.inv=Object.assign(newInv(),G.inv||{});if(G.carton)G.inv.carton+=G.carton;if(G.chai)G.inv.chai+=G.chai;if(G.bangkeo)G.inv.bangkeo+=G.bangkeo;if(G.khan)G.inv.khan+=G.khan;G.traps=G.traps||[];G.wpns=G.wpns||[G.wpn];G.stats=G.stats||{};G.busy=null;frame();closeScr();$('sneak').classList.toggle('on',!!G.sneak);say('','Đã tải lại ván đang chơi.');return true}catch(e){return false}}
 setInterval(save,15000);
 const kills=()=>G.z.filter(z=>z.dead).length;
-function die(why){try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;G.busy=null;$('busy').classList.remove('on');closeMenu();
-  scr(`<h2>ĐÂY LÀ CÁCH BẠN CHẾT</h2><p style="font-size:18px"><b>${why}</b></p><p class="dim">Ngày ${G.day}, ${hh()} giờ. Hạ ${kills()} con.</p>`,'Chơi lại',newGame)}
-function win(){try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;closeMenu();
-  scr(`<h2>HẾT PHẦN 1 · TẦNG 9</h2><p>Bạn đẩy cánh cửa cầu thang. Khói đen cuộn lên từ bên dưới. Mùi cháo hành của bà Tư tầng 8 lẫn trong mùi khét.</p><p>${G.ev.map?'Trong túi: tờ thông báo của Minh, đường Nguyễn Kim khoanh đỏ tới SVĐ Thống Nhất.':'Bạn không biết đi đâu, chỉ biết phải đi xuống.'}</p><p class="dim">Ngày ${G.day}. Mang theo ${G.water}L nước · ${G.food} phần ăn · ${WPN[G.wpn].n}${G.armor?` · tay bó carton (${G.armor})`:''}. Hạ ${kills()} con.<br>Phần 2: tầng 8 — bà Tư, tầng 7 — đám cháy. Đang làm.</p>`,'Chơi lại',newGame)}
+function die(why){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;G.busy=null;$('busy').classList.remove('on');closeMenu();
+  scr(`<h2>ĐÂY LÀ CÁCH BẠN CHẾT</h2><p style="font-size:18px"><b>${why}</b></p><p class="dim">Ngày ${G.day}, ${hh()} giờ. Hạ ${kills()} con.</p>`,'Chơi lại',newGame);attachCard('die',why)}
+function win(){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;closeMenu();
+  scr(`<h2>HẾT PHẦN 1 · TẦNG 9</h2><p>Bạn đẩy cánh cửa cầu thang. Khói đen cuộn lên từ bên dưới. Mùi cháo hành của bà Tư tầng 8 lẫn trong mùi khét.</p><p>${G.ev.map?'Trong túi: tờ thông báo của Minh, đường Nguyễn Kim khoanh đỏ tới SVĐ Thống Nhất.':'Bạn không biết đi đâu, chỉ biết phải đi xuống.'}</p><p class="dim">Ngày ${G.day}. Mang theo ${G.water}L nước · ${G.food} phần ăn · ${WPN[G.wpn].n}${G.armor?` · tay bó carton (${G.armor})`:''}. Hạ ${kills()} con.<br>Phần 2: tầng 8 — bà Tư, tầng 7 — đám cháy. Đang làm.</p>`,'Chơi lại',newGame);attachCard('win','Cắt xích, mở cửa cầu thang bộ, xuống khỏi tầng 9 đang ngập khói.')}
 
 /* ================= HUD ================= */
 function hud(){

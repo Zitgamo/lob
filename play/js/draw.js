@@ -79,7 +79,7 @@ function draw(t){
   if(G.proj){const pr=G.proj,u=pr.t,x=lerp(pr.x0,pr.x1,u),y=lerp(pr.y0,pr.y1,u)-Math.sin(u*Math.PI)*140;const[a,b]=toScr(x,y);g.save();g.translate(a,b);g.rotate(u*12);g.fillStyle='#4f8f62';g.fillRect(-3*S*1.5,-9*S*1.5,6*S*1.5,18*S*1.5);g.restore()}
   if(G.ring){const[a,b]=toScr(G.ring.x,G.ring.y),r=G.ring.t*260*S;g.strokeStyle=`rgba(200,225,255,${1-G.ring.t/1.2})`;g.lineWidth=3;g.beginPath();g.ellipse(a,b,r,r*.4,0,0,7);g.stroke()}
   // ô đồ vật đang chỉ
-  const hl=!G.busy&&!aiming&&!$('menu').classList.contains('on')?(hoverObj||nearObj()):null;
+  const hl=!window.NOUI&&!G.busy&&!aiming&&!$('menu').classList.contains('on')?(hoverObj||nearObj()):null;
   if(hl){const[a,b]=toScr(hl.r[0],hl.r[1]),[c,d]=toScr(hl.r[2],hl.r[3]);g.save();g.setLineDash([6,5]);g.lineDashOffset=-t*20;g.strokeStyle='rgba(255,211,107,.85)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(a,b,c-a,d-b,10):g.rect(a,b,c-a,d-b);g.stroke();g.restore();
     const lab=hl.n+(nearObj()===hl?'  [E]':'');g.font='800 13px "Be Vietnam Pro",system-ui';const w=g.measureText(lab).width;const lx=cl((a+c)/2-w/2,8,W-w-16),ly=Math.max(64,b-10);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(lx-8,ly-16,w+16,22);g.fillStyle='#ffd36b';g.fillText(lab,lx,ly)}
   // chữ bay

@@ -13,7 +13,7 @@ function openCraft(){if(!G||G.over||G.busy)return;ac();const box=$('craftList');
 function closeCraft(){$('craft').classList.remove('on')}
 function craft(r){if(!hasAll(r.need))return;SFX.tape();
   busy(`Chế ${r.n.toLowerCase()}…`,r.mins,()=>{for(const[k,v]of Object.entries(r.need)){if(k==='water')G.water-=v;else G.inv[k]-=v}
-    const msg=r.make();SFX.ok();G.pop={ic:r.ic,t:1.8};fx(r.ic+' '+r.n,G.p.x,G.p.y-210,'#9fe0b0');say('','🛠️ '+msg,5000)},{kind:'craft'})}
+    const msg=r.make();G.stats.crafted=(G.stats.crafted||0)+1;SFX.ok();G.pop={ic:r.ic,t:1.8};fx(r.ic+' '+r.n,G.p.x,G.p.y-210,'#9fe0b0');say('','🛠️ '+msg,5000)},{kind:'craft'})}
 $('craftX').onclick=e=>{e.stopPropagation();closeCraft()};
 $('craft').addEventListener('pointerdown',e=>{if(e.target.id==='craft')closeCraft()});
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&G&&!G.over){$('craft').classList.contains('on')?closeCraft():openCraft()}if(e.code==='Escape')closeCraft()});

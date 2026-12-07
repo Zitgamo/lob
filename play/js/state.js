@@ -8,7 +8,7 @@ function newGame(){
   G={sc:'room',min:8*60,day:1,speed:1,over:false,busy:null,
      p:{x:560,y:700,tx:560,ty:700,dir:'down',wt:0,anim:null,animT:0,hurt:0,blink:3},
      hunger:20,thirst:20,tired:15,stress:25,heat:30,hp:100,
-     water:12,food:6,gas:4,bat:70,boards:0,inv:newInv(),armor:0,wpn:'broom',wpns:['broom'],traps:[],torch:0,loc:0,kim:false,sneak:false,
+     water:12,food:6,gas:4,bat:70,boards:0,inv:newInv(),stats:{},armor:0,wpn:'broom',wpns:['broom'],traps:[],torch:0,loc:0,kim:false,sneak:false,
      door:60,curtain:false,fan:false,win:0,chairDoor:false,sealed:false,winOpen:false,
      ent:{chair:{at:0},door:{boards:0},win:{curt:0},fan:{ang:0,spd:0},stove:{fire:0,steam:0},ward:{open:false},phone:{glow:0},tub:{on:false,lv:0},bubble:null},
      doors:{d902:{open:false,locked:false,hp:50},d906:{open:false,locked:true,hp:40}},
