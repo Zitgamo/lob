@@ -71,14 +71,16 @@ function acts(o){
     case 'd904': A.push({t:'Vào nhà, khóa cửa',s:'Về phòng 9.04',ok:true,go:()=>goScene('room')});break;
     case 'd902': case 'd906':{
       const d=G.doors[o.id],to=o.id==='d902'?'r902':'r906',inside=bangers(o.id,to).length;
+      if(o.id==='d906'&&d.locked&&gone('minh')){d.locked=false;d.open=true}
       if(o.id==='d906'&&d.locked&&G.day<minhDay()){
-        if(G.ev.minhKnock&&!G.ev.minhDone)A.push({t:'Đưa Minh 2 lít nước',s:'Qua khe cửa · −2L',ok:G.water>=2,go:()=>busy('Rót nước…',5,()=>{G.water-=2;G.ev.minhDone=1;G.ev.minhGood=1;say('','"Em cảm ơn anh. Có gì anh cứ gõ cửa em, em mở."')},{kind:'search'})});
+        if(!G.ev.minhGood){const n=G.ev.minhDone?3:2;A.push({t:`Luồn ${n} lít nước qua khe cửa cho Minh`,s:(G.ev.minhDone?'Lần trước bạn làm ngơ — phải nhiều hơn':'Minh đang khát')+` · −${n}L`,ok:G.water>=n,go:()=>busy('Rót nước vào túi…',5,()=>{G.water-=n;G.ev.minhKnock=1;G.ev.minhDone=1;G.ev.minhGood=1;rep(8);say('',n>2?'Im một lúc lâu. Rồi tiếng chốt cửa lách cách: "…Thôi được rồi. Anh vô đi."':'"Em cảm ơn anh. Có gì anh cứ gõ cửa em, em mở."')},{kind:'search'})})}
         if(G.ev.minhGood)A.push({t:'Gọi Minh mở cửa',s:'Trốn vào phòng Minh · cửa đóng lại sau lưng',ok:true,go:()=>{SFX.knock();goScene('r906',true)}});
       }
       if(d.locked){
         A.push({t:'Gõ cửa',s:'Có ai ở trong? · ỒN',ok:true,go:()=>busy('Cốc cốc cốc…',3,()=>{SFX.knock();noise(25);
-          say('',o.id==='d906'?(G.day<minhDay()?(G.ev.minhGood?'"Anh hả? Đợi em chút."':(G.ev.minhKnock?'"Đi đi! Em không mở đâu! Hôm qua anh có mở cho em đâu."':'"Ai đó? Đi đi! Em không mở đâu!"')):'Bên trong có tiếng gì đó va vào cửa. Không ai trả lời.'):'Không ai trả lời. Trong nhà im phăng phắc.')},{kind:'push'})});
-        if(o.id==='d902'||G.day>=minhDay())A.push({t:'Cạy khóa',s:'20 phút · ỒN',ok:true,go:()=>busy('Cạy khóa…',20,()=>{d.locked=false;d.open=true;noise(35);SFX.bang();say('','Ổ khóa bung ra. Cửa hé mở.')},{kind:'pry'})});
+          say('',o.id==='d906'?(G.day<minhDay()?(G.ev.minhGood?'"Anh hả? Đợi em chút."':(G.ev.minhDone?'"Đi đi! Em không mở đâu! Hôm qua anh có mở cho em đâu." (Cho thêm nước thì may ra.)':'"Ai đó? Em… em hết nước rồi. Anh có nước không?" (Luồn nước qua khe cửa thì Minh mới tin bạn.)')):'Bên trong có tiếng gì đó va vào cửa. Không ai trả lời.'):'Không ai trả lời. Trong nhà im phăng phắc.')},{kind:'push'})});
+        {const live=o.id==='d906'&&G.day<minhDay()&&!gone('minh');A.push({t:'Cạy khóa',s:live?'20 phút · ỒN · Minh ở trong sẽ không tha cho bạn':'20 phút · ỒN',ok:true,go:()=>busy('Cạy khóa…',20,()=>{d.locked=false;d.open=true;noise(35);SFX.bang();
+          if(live){G.ev.minhAngry=1;G.ev.minhDone=1;rep(-20);G.stress+=10;say('bad','','Ổ khóa bung ra. Minh lùi vào góc, tay lăm lăm con dao rọc giấy: "Anh lấy gì thì lấy rồi đi đi!"',7000)}else say('','Ổ khóa bung ra. Cửa hé mở.')},{kind:'pry'})})}
       }else if(d.open){
         A.push({t:o.id==='d902'?'Vào nhà chú Sáu':'Vào phòng Minh',s:'',ok:true,go:()=>goScene(to)});
         if(G.inv.chot>0)A.push({t:'Lắp chốt inox vào cửa này',s:'Cửa chịu đập lâu hơn (+60)',ok:true,go:()=>busy('Bắt vít chốt inox…',20,()=>{G.inv.chot--;d.hp+=60;d.chot=1;noise(30);SFX.bang()},{kind:'hammer'})});
