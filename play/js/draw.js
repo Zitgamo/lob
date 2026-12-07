@@ -53,7 +53,7 @@ const ENT={
 };
 function draw(t){
   g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#050607';g.fillRect(0,0,W,H);
-  if(!G)return;const sc=SC[G.sc],E=ENT[G.sc];
+  if(!G)return;const sc=SC[G.sc],E=ENT[G.sc]||{};
   let sh=0;if(G.shake>0){G.shake-=.016;sh=Math.sin(t*90)*4*G.shake}
   g.save();g.translate(sh,0);
   if(sc.im.complete&&sc.im.naturalWidth)g.drawImage(sc.im,OX,OY,1024*S,1024*S);
@@ -66,11 +66,11 @@ function draw(t){
   if(G.sc==='hall'&&dayAmt>.1){const[x,y]=toScr(510,200);const gr=g.createRadialGradient(x,y,10,x,y,520*S);gr.addColorStop(0,`rgba(255,240,210,${.22*dayAmt})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   E.glow&&E.glow();drawBasket();
   // nhân vật + zombie theo độ sâu
-  const list=[{y:G.p.y,f:drawHero}];for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
+  const list=[{y:G.p.y,f:drawHero}];if(G.na&&G.na.sc===G.sc)list.push({y:G.na.y,f:drawNa});for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
   drawTraps();
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   // đèn pin: hành lang tối, và mọi nơi ngoài phòng khi trời tối
-  if(G.sc!=='room'&&(isNight()||G.sc==='hall'&&dayAmt<.35)){const[px,py]=toScr(G.p.x,G.p.y-30*kAt(G.sc,G.p.y)),r=(G.sc==='hall'?170:230)*S*kAt(G.sc,G.p.y)/3.4*(G.torch?1.5:1);const gr=g.createRadialGradient(px,py,r*.2,px,py,r*1.6);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,.88)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  if(G.sc!=='room'&&(isNight()||isHall(G.sc)&&dayAmt<.35)){const[px,py]=toScr(G.p.x,G.p.y-30*kAt(G.sc,G.p.y)),r=(G.sc==='hall'?170:230)*S*kAt(G.sc,G.p.y)/3.4*(G.torch?1.5:1);const gr=g.createRadialGradient(px,py,r*.2,px,py,r*1.6);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,.88)');g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.globalCompositeOperation='soft-light';const gl=g.createRadialGradient(px,py,0,px,py,r);gl.addColorStop(0,'rgba(255,215,140,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
   // khói
   const sm=smokeEff();if(sm>1){const a=sm/100;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(60,58,56,${.75*a})`);gr.addColorStop(1,`rgba(60,58,56,${.25*a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -82,6 +82,7 @@ function draw(t){
   const hl=!window.NOUI&&!G.busy&&!aiming&&!$('menu').classList.contains('on')?(hoverObj||nearObj()):null;
   if(hl){const[a,b]=toScr(hl.r[0],hl.r[1]),[c,d]=toScr(hl.r[2],hl.r[3]);g.save();g.setLineDash([6,5]);g.lineDashOffset=-t*20;g.strokeStyle='rgba(255,211,107,.85)';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(a,b,c-a,d-b,10):g.rect(a,b,c-a,d-b);g.stroke();g.restore();
     const lab=hl.n+(nearObj()===hl?'  [E]':'');g.font='800 13px "Be Vietnam Pro",system-ui';const w=g.measureText(lab).width;const lx=cl((a+c)/2-w/2,8,W-w-16),ly=Math.max(64,b-10);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(lx-8,ly-16,w+16,22);g.fillStyle='#ffd36b';g.fillText(lab,lx,ly)}
+  drawBubs();
   // chữ bay
   g.font='900 18px "Be Vietnam Pro",system-ui';for(const f of G.fx){const[x,y]=toScr(f.x,f.y-(1.6-f.life)*40);g.globalAlpha=Math.min(1,f.life);g.fillStyle='rgba(0,0,0,.6)';const w=g.measureText(f.t).width;g.fillText(f.t,x-w/2+1,y+1);g.fillStyle=f.col;g.fillText(f.t,x-w/2,y);g.globalAlpha=1}
   g.restore();

@@ -12,7 +12,7 @@ function storyLines(kind,why){
   const L=[];const k=kills(),st=G.stats||{};
   const minh=G.z.find(z=>z.name==='Minh');
   if(minh&&minh.dead)L.push('Đã tiễn Minh');else if(G.ev.minhGood)L.push('Đã cứu Minh');else if(G.ev.minhDone)L.push('Bỏ mặc Minh');
-  {const r=zl().rep;if(r>=5)L.push(`Uy tín Zalo +${r}`);else if(r<=-5)L.push(`Bị nhóm Zalo ghét (${r})`);if(G.ev.naHelped)L.push('Cứu bé Na');else if(G.ev.naIgnored)L.push('Bỏ mặc bé Na')}
+  {const r=zl().rep;if(r>=5)L.push(`Uy tín Zalo +${r}`);else if(r<=-5)L.push(`Bị nhóm Zalo ghét (${r})`);if(G.na)L.push('Thoát cùng bé Na');else if(G.ev.naHelped)L.push('Cứu bé Na');if(G.endRoute)L.push(G.endRoute==='balcony'?'Đu dây sang lô C':'Qua đám cháy tầng 7');else if(G.ev.naIgnored)L.push('Bỏ mặc bé Na')}
   if(HL().bitten)L.push('Bị cắn');
   if(k)L.push(`Hạ ${k} con`);if(st.trapped)L.push(`Nhốt ${st.trapped} con sau cửa`);if(st.crafted)L.push(`Chế ${st.crafted} món`);
   if(st.thrown)L.push(`Ném ${st.thrown} chai`);if(G.sealed)L.push('Dán kín cửa');if(G.wpn==='spear')L.push('Cầm giáo cán chổi');

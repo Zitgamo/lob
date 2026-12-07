@@ -3,7 +3,7 @@
 function smokeBase(){return cl((G.min-fireAt())/60*2.6,0,260)}
 function smokeEff(sc=G.sc){const b=smokeBase();if(b<=0)return 0;let f=1;
   if(sc==='room')f=(G.sealed?.28:.62)-(G.winOpen?.14:0);
-  else if(sc==='r902')f=G.doors.d902.open?.85:.45;else if(sc==='r906')f=G.doors.d906.open?.85:.45;
+  else if(sc==='f8hall')f=1.3;else if(sc!=='hall'){const k=Object.keys(DPAIR).find(k=>DPAIR[k][1]===sc),d=k&&G.doors[k];f=d&&d.open?.85:.45}
   return cl(b*f,0,100)}
 
 /* ================= HÀNH ĐỘNG ================= */
@@ -11,7 +11,7 @@ const hh=()=>Math.floor(G.min/60)%24,isNight=()=>hh()>=19||hh()<5;
 const zIn=sc=>G.z.filter(z=>!z.dead&&z.sc===sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()));
 const bangers=(door,side)=>G.z.filter(z=>!z.dead&&z.st==='bang'&&z.door===door&&(!side||z.sc===side));
 function noise(v){G.noiseNow=Math.max(G.noiseNow,v);if(G.sc==='room')G.attn+=v*.12;
-  if(G.sc!=='hall'&&G.sc!=='room'&&v>=35)for(const z of zIn('hall'))if(z.st!=='bang'&&Math.random()<.55)sendZ(z,G.sc,R(4,8));}
+  const fh=FLOOR[G.sc];if(G.sc!==fh&&G.sc!=='room'&&v>=35)for(const z of zIn(fh))if(z.st!=='bang'&&Math.random()<.55)sendZ(z,G.sc,R(4,8));}
 function sendZ(z,dest,delay){z.from=z.sc;z.st='pending';z.dest=dest;z.arrive=delay}
 function setGoal(){
   if(G.ev.cut)G.goal='Mở cửa cầu thang bộ. Đi xuống.';
@@ -85,7 +85,7 @@ function acts(o){
     case 'stair':
       if(!G.ev.cut){A.push({t:'Xem cửa cầu thang',s:'',ok:true,go:()=>busy('Nhìn qua khe…',3,()=>{G.ev.sawChain=1;setGoal();say('','Cửa cầu thang bộ bị quấn xích, khóa móc to bằng nắm tay. Ai đó muốn chặn thứ gì ở dưới.')},{kind:'look'})});
         A.push({t:'Cắt xích',s:G.kim?'Kìm cộng lực · 15 phút · ỒN':'Cần kìm cộng lực',ok:G.kim,go:()=>busy('Cắt xích…',15,()=>{G.ev.cut=1;noise(40);SFX.chain();setGoal();say('','Xích rơi xuống sàn kêu loảng xoảng.')},{kind:'pry'})});}
-      else A.push({t:'Đi xuống cầu thang',s:'Hết phần 1',ok:true,go:()=>busy('Mở cửa cầu thang…',3,win,{kind:'push'})});break;
+      else A.push({t:'Xuống tầng 8',s:'Khói đen cuộn lên từ bên dưới',ok:true,go:()=>goScene('f8hall')});break;
     case 'fridge': A.push(lootAct(o,'Mở',8,8));break;
     case 'bike': A.push(lootAct(o,'Lục',6,4));break;
     case 'plants': A.push(lootAct(o,'Bốc cát',4,3));break;
@@ -98,6 +98,7 @@ function acts(o){
     if(sc==='r902'&&o.id==='altar')A.push({t:'Thắp nhang',s:'−căng thẳng',ok:true,go:()=>busy('Thắp nhang…',5,()=>{G.stress-=12;say('','Khói nhang. Bạn xin phép ông bà chú Sáu lấy đồ.')},{kind:'look'})});
     if(sc==='r902'&&o.id==='sofa')A.push({t:'Ngồi nghỉ',s:'−mệt nhẹ',ok:true,go:()=>busy('Ngồi…',20,()=>{G.tired-=3;G.stress-=4},{kind:'sit'})});
   }
+  if(['f8hall','r805','r809','r801'].includes(sc))A.push(...acts8(o,L));
   return A.filter(Boolean);
 }
 function bagActs(){const A=[];
@@ -118,8 +119,8 @@ function bagActs(){const A=[];
 function animOf(kind){return{basket:'reach',craft:'search',wardS:'search',ward:'hammer',winBoard:'hammer',doorBoard:'hammer',chairMove:'push',chairBack:'push',seal:'search',tape:'search',tub:'reach'}[kind]||kind||'reach'}
 function busy(label,mins,done,opt={}){G.busy={label,left:mins,total:mins,done,sleep:opt.sleep,kind:opt.kind};G.p.anim=opt.sleep?'sleep':animOf(opt.kind);G.p.animT=0;$('busy').textContent=label;$('busy').classList.add('on');closeMenu()}
 function interrupt(why){if(!G.busy)return;G.busy=null;G.p.anim=null;$('busy').classList.remove('on');say('bad','',why,3000)}
-function releaseBangers(did){for(const z of G.z)if(!z.dead&&z.st==='bang'&&z.door===did&&z.sc!=='hall'){z.sc='hall';[z.x,z.y]=BANGPOS[did+'@hall'];z.st='chase';z.lost=0}
-  if(G.z.some(z=>z.door===did&&z.st==='chase'&&z.sc==='hall')){sting();G.flash=.6;say('bad','','Chúng ùa ra!',2500)}}
+function releaseBangers(did){const hl=DPAIR[did][0];for(const z of G.z)if(!z.dead&&z.st==='bang'&&z.door===did&&z.sc!==hl){z.sc=hl;[z.x,z.y]=BANGPOS[did+'@'+hl];z.st='chase';z.lost=0}
+  if(G.z.some(z=>z.door===did&&z.st==='chase'&&z.sc===hl)){sting();G.flash=.6;say('bad','','Chúng ùa ra!',2500)}}
 
 /* ================= ĐỔI CẢNH ================= */
 function goScene(to,slam){
@@ -129,6 +130,7 @@ function goScene(to,slam){
   if(did&&did!=='d904'){G.doors[did].open=!slam&&!(did==='d906'&&G.day<minhDay());if(slam){noise(25);say('','Bạn đóng sập cửa lại sau lưng.')}}
   G.sc=to;G.grace=1.6;const e=ENTRY[from+'>'+to];G.p.x=G.p.tx=e[0];G.p.y=G.p.ty=e[1];G.p.dir=to==='hall'?'down':'up';
   if(to==='room'){say('','Bạn khóa cửa sắt lại.');noise(10)}
+  if(to==='f8hall')enterF8();
   if(to==='r906'&&G.day<minhDay()){say('','Minh kéo bạn vào rồi đóng sập cửa: "Anh vô đi, nhanh! Em có nước, anh cứ lấy." Cậu ấy ngồi co ro ở góc, tay quấn khăn.',7000)}
   else if(to==='r906'&&!G.ev.in906){G.ev.in906=1;say('bad','','Phòng Minh. Có ai đó nằm trên tấm nệm giữa phòng. Áo thun Bách Khoa.',6000)}
   if(to==='r902'&&!G.ev.in902){G.ev.in902=1;say('','Nhà chú Sáu sạch sẽ, tủ thờ còn nguyên. Chú đi đâu không ai biết.')}

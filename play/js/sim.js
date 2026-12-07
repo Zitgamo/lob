@@ -57,7 +57,7 @@ function update(dt){
     if(d>3){const s=Math.min(d,sp*dt);p.x+=dx/d*s;p.y+=dy/d*s;if(p.anim!=='atk')faceTo(dx,dy);p.wt+=dt*6*(G.sneak?.6:1);walking=true}
     else if(pendingObj){const o=pendingObj,c=objC(o);faceTo(c[0]-p.x,c[1]-p.y);const[sx,sy]=toScr(...o.st);openMenu(o,G.click?G.click.x:sx,G.click?G.click.y:sy);pendingObj=null}}
   if(walking){G.stepT=(G.stepT||0)-dt;if(G.stepT<=0){G.stepT=G.sneak?.7:.4;if(!G.sneak){SFX.step();G.noiseNow=Math.max(G.noiseNow,14)}}}
-  updateZ(dt);updateTraps(dt);
+  updateZ(dt);updateTraps(dt);naTick(dt);
   // tim đập, drone, bước chân zombie theo vị trí
   {let nd=1e9;for(const z of zIn(G.sc)){const d=Math.hypot(z.x-p.x,(z.y-p.y)*1.3);if(z.st==='chase')nd=Math.min(nd,d);
       if(z.moving&&z.st!=='dormant'){z.stepT=(z.stepT||R(0,.6))-dt;if(z.stepT<=0){z.stepT=z.st==='chase'?.42:.75;scuff((z.x-p.x)/350,cl(.09*(1-d/700),.004,.09))}}}
@@ -83,12 +83,12 @@ function updateZ(dt){
     if(z.st==='bang'){
       if(z.sc===G.sc&&G.grace<=0&&Math.hypot(z.x-p.x,z.y-p.y)<260){z.st='chase';continue}
       z.bangT=(z.bangT||0)-dt*G.speed*(G.busy?6:1);if(z.bangT<=0){z.bangT=R(3,7);
-        const hear=G.sc===z.sc||(G.sc==='room'&&z.door==='d904')||(G.sc==='r902'&&z.door==='d902')||(G.sc==='r906'&&z.door==='d906');
+        const hear=G.sc===z.sc||(G.sc==='room'&&z.door==='d904')||(DPAIR[z.door]&&DPAIR[z.door].includes(G.sc));
         if(hear){SFX.bang(G.sc===z.sc?(z.x-p.x)/350:0);if(G.sc!==z.sc||G.sc==='room')G.shake=.35;G.doorHit=z.door}
         if(z.door==='d904'){G.door=Math.max(0,G.door-R(1.2,3));if(G.door<=0){if(G.sc==='room'){z.sc='room';[z.x,z.y]=[725,560];z.st='chase';say('bad','','Cửa sắt bật bản lề! Nó vào rồi!',3500)}}}
         else{const d=G.doors[z.door];d.hp-=R(1.5,3.5);if(d.hp<=0){d.open=true;d.locked=false;d.broken=true;
-          const other=z.sc==='hall'?(z.door==='d902'?'r902':'r906'):'hall';for(const y of G.z)if(!y.dead&&y.st==='bang'&&y.door===z.door){y.sc=other;[y.x,y.y]=other==='hall'?BANGPOS[z.door+'@hall']:ENTRY['hall>'+other];y.st='chase'}
-          if(G.sc==='hall'||G.sc===other)say('bad','','Cánh cửa gỗ vỡ toang!',3000)}}}
+          const pr=DPAIR[z.door],other=z.sc===pr[0]?pr[1]:pr[0];for(const y of G.z)if(!y.dead&&y.st==='bang'&&y.door===z.door){y.sc=other;[y.x,y.y]=BANGPOS[z.door+'@'+other];y.st='chase'}
+          if(G.sc===pr[0]||G.sc===other)say('bad','','Cánh cửa vỡ toang!',3000);if(z.door==='d801'&&!G.ev.tuDead){G.ev.tuDead=1;say('bad','','Tiếng bà Tư hét lên trong bếp. Rồi im bặt.',6000)}}}}
       continue}
     if(z.sc!==G.sc)continue;
     if(z.name==='Minh'&&G.day<minhDay())continue;

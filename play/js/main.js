@@ -2,7 +2,7 @@
 /* ================= MÀN HÌNH ================= */
 function scr(html,btn,fn){$('box').innerHTML=html+`<button class="go" id="goB">${btn}</button>`;$('scr').classList.remove('off');$('goB').onclick=()=>{ac();fn()}}
 function closeScr(){$('scr').classList.add('off')}
-scr(`<h1>LÔ B · TẦNG 9</h1><p><b>Sài Gòn mất điện. Bạn ở phòng 9.04.</b> 12 lít nước, 6 phần ăn, một bếp gas mini, 2 chai nước mắm rỗng. Ngoài hành lang có thứ đang đi lại. Ngày 3, tầng 7 sẽ cháy.</p>
+scr(`<h1>LÔ B · TẦNG 9</h1><p><b>Sài Gòn mất điện. Bạn ở phòng 9.04.</b> Ít nước, ít đồ ăn, một bếp gas mini, 2 chai nước mắm rỗng. Ngoài hành lang có thứ đang đi lại. Ngày 3, tầng 7 sẽ cháy. Đường thoát nằm ở tầng 8 — và ai mở cửa cho bạn ở đó tùy vào cách bạn đối xử với hàng xóm.</p>
 <ul><li><b>Mỗi ván mỗi khác</b>: lượng đồ, giờ cháy, số và loại zombie (trương phình, la hét, con bò…) đều xáo trộn. Bị cắn thì chỉ còn khoảng 3 ngày.</li><li><b>Bấm đồ vật</b> để hiện menu hành động, <b>bấm sàn</b> để đi. Phím: WASD đi, <b>E</b> tương tác.</li>
 <li>Cửa sắt mở được bất cứ lúc nào. Ra ngoài thì lục nhà hàng xóm, tìm đường xuống cầu thang bộ.</li>
 <li><b>Đánh</b>: F / 🧹. <b>Rón rén</b>: C / 🤫 — không tiếng bước, khó bị thấy, đánh lén ×3. <b>Ném chai</b>: G / 🍾 — tiếng vỡ dụ zombie đi chỗ khác.</li>
