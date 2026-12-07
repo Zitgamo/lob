@@ -108,7 +108,7 @@ function naTick(dt){if(!G.na)return;const n=G.na,p=G.p;if(n.sc!==G.sc){n.sc=G.sc
   if(zIn(G.sc).some(z=>z.st==='chase'&&Math.hypot(z.x-p.x,z.y-p.y)<220)){n.fearT=(n.fearT||0)-dt;if(n.fearT<=0){n.fearT=R(6,12);if(Math.random()<.35){noise(28);fx('Na khóc thút thít',n.x,n.y-140,'#ffc8d8')}}}}
 function drawNa(){if(!G.na||G.na.sc!==G.sc||!HERO.complete)return;const n=G.na,k=kAt(G.sc,n.y)*.62,dir=G.p.dir;
   shadow(n.x,n.y,k);const fr=n.moving?1+Math.floor(performance.now()/110)%8:Math.floor(performance.now()/600)%2,sh=n.moving?HM.walk:HM.idle;
-  const[a,b]=toScr(n.x,n.y);if(D3.on&&window.R3D&&R3D.ready&&R3D.draw(g,'na','na',n.moving?'Walk':'Idle',{speed:1.4},n.moving?yawOf(G.p.x-n.x,G.p.y-n.y):(YAWDIR[dir]??0),a,b,50*k*S,`brightness(${bright()}) saturate(.85)`))return;
+  const[a,b]=toScr(n.x,n.y);if(D3.on&&window.R3D&&R3D.ready&&R3D.draw(g,'na','na',n.moving?'U_Walk_Loop':(zIn(G.sc).some(z=>z.st==='chase')?'U_Crouch_Idle_Loop':'U_Idle_Loop'),{speed:1.25},n.moving?yawOf(G.p.x-n.x,G.p.y-n.y):(YAWDIR[dir]??0),a,b,50*k*S,`brightness(${bright()}) saturate(.85)`))return;
   sprite(HERO,fr*64,sh.y+(ROW[dir]??2)*64,n.x,n.y,k,0,`brightness(${bright()}) hue-rotate(290deg) saturate(1.4)`)}
 function drawBubs(dt){if(!G.bubs)return;for(const b of G.bubs){b.life-=1/60;if(b.sc!==G.sc||b.life<=0)continue;const[a,y]=toScr(b.x,b.y);g.font='700 14px "Be Vietnam Pro",system-ui';const w=Math.min(260,g.measureText(b.t).width+20);
   g.globalAlpha=Math.min(1,b.life);g.fillStyle='rgba(245,240,230,.95)';g.beginPath();g.roundRect?g.roundRect(a-w/2,y-30,w,30,10):g.rect(a-w/2,y-30,w,30);g.fill();g.fillStyle='#1b1712';g.fillText(b.t,a-w/2+10,y-10,w-20);g.globalAlpha=1}

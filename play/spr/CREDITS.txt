@@ -5,3 +5,5 @@ Licenses: CC-BY, CC-BY 3.0, CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0
 
 3D characters and zombies: "Zombie Apocalypse Kit" by Quaternius (quaternius.com), CC0 1.0 — public domain.
 Rendering: three.js (MIT License).
+Animations: "Universal Animation Library" 1 & 2 by Quaternius, CC0 — retargeted onto the Zombie Apocalypse Kit rigs.
+Zombie sounds: "Zombie moans" by Darsycho (CC0), "Zombie noises and moans" by ianzazz (CC0), OpenGameArt.org.

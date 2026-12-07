@@ -39,7 +39,7 @@ function faceTo(dx,dy){const p=G.p;if(Math.abs(dx)>Math.abs(dy)*1.1)p.dir=dx>0?'
 const kAt=(sc,y)=>SC[sc].k(y);
 function update(dt){
   const p=G.p,sc=SC[G.sc],E=G.ent;syncObjs();
-  if(p.anim)p.animT+=dt;if(p.anim==='atk'&&p.animT>.45)p.anim=null;
+  if(p.anim)p.animT+=dt;if(p.anim==='atk'&&p.animT>.45)p.anim=null;if(p.anim==='throw'&&p.animT>.7)p.anim=null;
   G.atkCd=Math.max(0,G.atkCd-dt);p.hurt=Math.max(0,p.hurt-dt);G.grace=Math.max(0,(G.grace||0)-dt);G.flash=Math.max(0,(G.flash||0)-dt);G.stingT=(G.stingT||0)-dt;
   G.fx=G.fx.filter(f=>(f.life-=dt)>0);if(G.ring){G.ring.t+=dt;if(G.ring.t>1.2)G.ring=null}
   if(G.proj){G.proj.t+=dt*1.8;if(G.proj.t>=1)landProj()}
@@ -73,6 +73,7 @@ function updateZ(dt){
   for(const z of G.z){
     if(z.dead){z.deadT=(z.deadT||0)+dt;continue}
     if(z.stun>0){z.stun-=dt;z.moving=false;continue}
+    if(z.rise>0){z.rise-=dt;z.moving=false;continue}
     z.hurtT=Math.max(0,z.hurtT-dt);z.atkT=Math.max(0,z.atkT-dt);z.swing=Math.max(0,(z.swing||0)-dt);
     if(z.st==='pending'){z.arrive-=dt;if(z.arrive<=0){const via=DOOR[z.from+'|'+z.dest];
         if(z.dest==='room'||(via&&via!=='d904'&&!G.doors[via].open)){ // cửa đóng: đứng lại đập cửa
@@ -99,7 +100,7 @@ function updateZ(dt){
     const sees=G.grace<=0&&d<range;const hears=G.grace<=0&&G.noiseNow*7>d;
     const alert=()=>{z.st='chase';z.lost=0;SFX.groan((z.x-p.x)/350);if(G.stingT<=0){sting();G.stingT=8;G.flash=.5}
       if(ZTYPES[z.type].shriek&&!z.shrieked){z.shrieked=1;shriek(z)}};
-    if(z.st==='dormant'){if(G.grace<=0&&(d<150||G.noiseNow>28)){alert();if(z.name==='Minh')say('bad','','Minh ngồi dậy. Mắt trắng dã. Cái miệng há ra không thành tiếng.',5000)}continue}
+    if(z.st==='dormant'){if(G.grace<=0&&(d<150||G.noiseNow>28)){alert();z.rise=1.6;if(z.name==='Minh')say('bad','','Minh ngồi dậy. Mắt trắng dã. Cái miệng há ra không thành tiếng.',5000)}continue}
     if(z.st==='idle'){if(sees||hears){alert()}else if(Math.random()<dt*.15)SFX.groan((z.x-p.x)/350);continue}
     if(z.st==='wander'||z.st==='investigate'){
       if(sees||hears){alert();continue}

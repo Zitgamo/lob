@@ -113,24 +113,27 @@ const ZT3={walker:' saturate(.55) sepia(.25)',bloat:' hue-rotate(150deg) saturat
 const yawOf=(dx,dy)=>Math.atan2(dx,dy),YAWDIR={down:0,right:Math.PI/2,left:-Math.PI/2,up:Math.PI};
 const WMESH={broom:'WoodenBat_Barbed',hammer:'Axe',spear:'Spear'};
 function hero3D(px,py,k,filt){if(!D3.on||!window.R3D||!R3D.ready)return false;const p=G.p,an=p.anim,moving=!G.busy&&Math.hypot(p.tx-p.x,p.ty-p.y)>3;
-  let A='Idle',o={weapon:WMESH[G.wpn]};
-  if(an==='sleep'){A='Death';o.once=1}
+  let A=G.sneak?'U_Crouch_Idle_Loop':'U_Idle_Loop',o={weapon:WMESH[G.wpn]};
+  const busyA={hammer:'U_TreeChopping_Loop',pry:'U_TreeChopping_Loop',push:'U_Push_Loop',search:'U_Fixing_Kneeling',wardS:'U_Chest_Open',craft:'U_Fixing_Kneeling',tape:'U_Fixing_Kneeling',seal:'U_Fixing_Kneeling',
+    cook:'U_Interact',reach:'U_Interact',tub:'U_Interact',basket:'U_Interact',drink:'U_Consume',eat:'U_Consume',phone:'U_Idle_TalkingPhone_Loop',sit:'U_Sitting_Idle_Loop',look:'U_Idle_Loop',listen:'U_Crouch_Idle_Loop'};
+  if(an==='sleep'){A='U_Death01';o.once=1}
   else if(an==='atk'){A=G.wpn==='spear'?'Stab':'Slash';o.once=1;o.speed=1.8;o.restart=(p.animT||0)<.03;o.fade=.08}
-  else if(p.hurt>0){A='HitReact';o.once=1;o.speed=1.4}
-  else if(['hammer','pry','push'].includes(an)){A='Punch';o.speed=1.1}
-  else if(['search','craft','cook','sit','tape','seal','wardS'].includes(an))A='Duck';
-  else if(an==='drink'||an==='eat')A='Yes';
-  else if(moving){A='Walk';o.speed=G.sneak?.55:1.3}
+  else if(an==='throw'){A='U_OverhandThrow';o.once=1;o.speed=1.6;o.restart=(p.animT||0)<.03;o.fade=.08}
+  else if(p.hurt>0){A='U_Hit_Chest';o.once=1;o.speed=1.4}
+  else if(an&&busyA[an])A=busyA[an];
+  else if(moving){A=G.sneak?'U_Crouch_Fwd_Loop':'U_Walk_Loop';o.speed=G.sneak?1:1.15}
+  if(zOpen&&!G.busy&&!moving)A='U_Idle_TalkingPhone_Loop';
   let yaw=YAWDIR[p.dir]??0;if(moving)yaw=yawOf(p.tx-p.x,p.ty-p.y);if(an==='sleep')yaw=-1.2;
   const[a,b]=toScr(px,py);return R3D.draw(g,'hero','hero',A,o,yaw,a,b,50*k*S,filt)}
 function z3D(z,k,filt){if(!D3.on||!window.R3D||!R3D.ready)return false;z.id=z.id||'z'+Math.random().toString(36).slice(2);
-  const T=ZTYPES[z.type||'walker'];let A='Idle',o={};const kind=z.type||'walker';
-  if(z.dead||z.st==='dormant'){A='Death';o.once=1}
-  else if(z.stun>0){A='HitReact';o.speed=.6}
-  else if(z.swing>0){A=kind==='crawler'?'Crawl':'Punch';o.once=1;o.speed=1.5;o.restart=z.swing>.45}
-  else if(z.hurtT>0){A='HitReact';o.once=1;o.speed=1.5}
+  const T=ZTYPES[z.type||'walker'];let A='U_Zombie_Idle_Loop',o={};const kind=z.type||'walker';
+  if(z.dead||z.st==='dormant'){A='U_Death01';o.once=1}
+  else if(z.rise>0){A='U_LayToIdle';o.once=1}
+  else if(z.stun>0){A='U_Hit_Knockback';o.speed=.7}
+  else if(z.swing>0){A=kind==='crawler'?'Crawl':'U_Zombie_Scratch';o.once=1;o.speed=1.6;o.restart=z.swing>.45}
+  else if(z.hurtT>0){A='U_Hit_Chest';o.once=1;o.speed=1.5}
   else if(T.crawl)A='Crawl';
-  else if(z.moving){A=z.st==='chase'?'Run_Arms':'Walk';o.speed=z.st==='chase'?.62:.75}
+  else if(z.moving){A='U_Zombie_Walk_Fwd_Loop';o.speed=z.st==='chase'?1.4:.9}
   let yaw=YAWDIR[z.dir]??0;if(z.st==='chase')yaw=yawOf(G.p.x-z.x,G.p.y-z.y);else if(z.moving)yaw=yawOf(z.tx-z.x,z.ty-z.y);
   const[a,b]=toScr(z.x,z.y);return R3D.draw(g,z.id,kind,A,o,yaw,a,b,50*k*S*(T.sc||1)*(kind==='crawler'?1.15:kind==='bloat'?.9:.95),filt)}
 function drawHero(){
