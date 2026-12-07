@@ -31,7 +31,7 @@ function acts(o){
     A.push({t:'Tháo cửa tủ làm ván',s:'+2 ván · ỒN',ok:!G.ev.wardDoor,go:()=>busy('Cạy bản lề…',45,()=>{G.ev.wardDoor=1;G.ent.ward.open=true;G.boards+=2;noise(45);SFX.bang();say('','Cạy được 2 cánh cửa tủ. Tiếng ván gãy vang ra hành lang.')},{kind:'ward'})});break;
   case 'win':
     A.push({t:G.curtain?'Vén rèm':'Kéo rèm',s:G.curtain?'Sáng hơn · lộ ánh sáng ban đêm':'Tối lại',ok:true,go:()=>busy('Kéo rèm…',2,()=>{G.curtain=!G.curtain},{kind:'reach'})});
-    A.push({t:G.winOpen?'Đóng kính cửa sổ':'Mở kính cửa sổ',s:G.winOpen?'':'Thông bớt khói · nghe rõ tiếng ngoài đường',ok:true,go:()=>busy('Đẩy kính…',3,()=>{G.winOpen=!G.winOpen;noise(6)},{kind:'reach'})});
+    A.push({t:G.winOpen?'Đóng kính cửa sổ':'Mở kính cửa sổ',s:G.winOpen?'Kín hơn · nóng lên':`Gió lùa · mát hơn${G.rain?' · mưa tạt vào rất mát':''} · thông bớt khói`,ok:true,go:()=>busy('Đẩy kính…',3,()=>{G.winOpen=!G.winOpen;noise(6);if(G.winOpen){G.heat=Math.max(0,G.heat-5);say('',G.rain?'Hơi mưa tạt vào, mát lạnh.':isNight()?'Gió đêm lùa vào. Dễ thở hơn.':'Gió nóng hầm hập, nhưng còn hơn không.')}},{kind:'reach'})});
     A.push(...basketActs());
     A.push({t:'Nhìn ra ngoài',s:'Xem tình hình',ok:true,go:()=>busy('Nhìn qua song sắt…',10,()=>{G.stress+=4;say('',smokeBase()>0?'Khói đen cuồn cuộn từ mấy ô cửa sổ tầng 7. Không có xe cứu hỏa.':pick(isNight()?['Sài Gòn tối om. Xa xa có đám cháy hướng Chợ Lớn.','Dưới hẻm, mấy cái bóng đứng im giữa đường.']:['Đường Trần Hưng Đạo vắng tanh. Một con chó chạy ngang.','Khói đen bốc lên từ hướng chợ An Đông.']))},{kind:'look'})});
     A.push({t:'Hứng nước mưa',s:G.rain?`Thò thau qua song sắt · ${G.loc?'+5L nước sạch (có bình lọc)':'+3L nước mưa chưa lọc'}`:'Chỉ khi trời mưa',ok:G.rain,go:()=>{G.ent.tub.on=true;busy('Hứng nước…',40,()=>{G.ent.tub.lv=0;if(G.loc){G.water+=5;say('','Nước mưa chảy qua bình lọc. +5 lít nước sạch.')}else{G.inv.nuocban+=3;say('','+3 lít nước mưa — chưa lọc. Uống thẳng dễ đau bụng. Đun sôi hoặc chế bình lọc.')}},{kind:'tub'})}});
@@ -51,7 +51,8 @@ function acts(o){
     A.push({t:'Ngồi nghỉ',s:'−căng thẳng',ok:!G.chairDoor,go:()=>busy('Ngồi im…',30,()=>{G.stress-=6},{kind:'sit'})});break;
   case 'stove': case 'food':
     if(o.id==='food'&&L)A.push(L);
-    A.push({t:'Uống nước',s:`Còn ${G.water}L · −khát`,ok:G.water>=1&&G.thirst>10,go:()=>busy('Uống…',5,()=>{G.water--;G.thirst=Math.max(0,G.thirst-45);SFX.drink()},{kind:'drink'})});
+    A.push({t:'Uống nước',s:`Còn ${G.water}L · −khát`,ok:G.water>=1&&G.thirst>10,go:()=>busy('Uống…',5,()=>{G.water--;G.thirst=Math.max(0,G.thirst-45);G.heat=Math.max(0,G.heat-8);SFX.drink();fx('−nóng',G.p.x,G.p.y-190,'#9fd3ff')},{kind:'drink'})});
+    A.push({t:'Lau mình bằng khăn ướt',s:`Khăn ${G.inv.khan} + 1L · −nóng nhiều`,ok:G.inv.khan>=1&&G.water>=1&&G.heat>30,go:()=>busy('Vắt khăn, lau mặt, lau cổ…',10,()=>{G.water--;G.heat=Math.max(0,G.heat-28);G.stress-=5;say('','Mát rượi. Được một lúc.');fx('−nóng',G.p.x,G.p.y-190,'#9fd3ff')},{kind:'reach'})});
     A.push({t:'Ăn mì gói sống',s:`Còn ${G.food} phần · không mùi`,ok:G.food>=1&&G.hunger>15,go:()=>busy('Nhai mì…',15,()=>{G.food--;G.hunger=Math.max(0,G.hunger-35);G.thirst+=10;G.stress+=3},{kind:'eat'})});
     A.push({t:'Nấu cơm, kho cá nước mắm',s:`Gas ${G.gas} + 1L · no hẳn · MÙI & ÁNH LỬA`,ok:G.food>=1&&G.gas>=1&&G.water>=1,go:()=>busy('Bếp gas xì xèo…',40,()=>{G.ent.stove.steam=1;G.food--;G.gas--;G.water--;G.hunger=0;G.stress-=20;G.smell+=60;G.lightNow=Math.max(G.lightNow,40);SFX.cook();say('','Cơm nóng, cá kho nước mắm. Ngon muốn khóc. Mùi bay ra tận hành lang.')},{kind:'cook'})});
     if(G.inv.nuocban>0)A.push({t:'Đun sôi nước mưa',s:`${G.inv.nuocban}L nước bẩn → nước sạch · 1 gas · ÁNH LỬA`,ok:G.gas>=1,go:()=>busy('Đun nước…',30,()=>{G.gas--;G.water+=G.inv.nuocban;G.inv.nuocban=0;G.lightNow=Math.max(G.lightNow,30);say('','Nước sôi sùng sục. Để nguội là uống được.')},{kind:'cook'})});
@@ -109,7 +110,7 @@ function bagActs(){const A=[];
   if(G.inv.bom>0)A.push({t:'Đặt bom chuông ở đây',s:'10 giây sau đổ chuông · kéo zombie về chỗ này',ok:true,go:()=>busy('Hẹn giờ báo thức…',2,()=>{G.inv.bom--;G.traps.push({type:'bom',sc:G.sc,x:G.p.x,y:G.p.y+6,t:10});say('','Đếm ngược 10 giây. Chạy đi.',2500)},{kind:'reach'})});
   A.push(...healthActs());
   A.push({t:'Sạc điện thoại',s:`Sạc dự phòng ${G.inv.sac} · +30% pin`,ok:G.inv.sac>=1&&G.bat<90,go:()=>busy('Cắm sạc…',30,()=>{G.inv.sac--;G.bat=Math.min(100,G.bat+30)},{kind:'phone'})});
-  A.push({t:'Uống nước mang theo',s:`Còn ${G.water}L`,ok:G.water>=1&&G.thirst>10,go:()=>busy('Uống…',5,()=>{G.water--;G.thirst=Math.max(0,G.thirst-45);SFX.drink()},{kind:'drink'})});
+  A.push({t:'Uống nước mang theo',s:`Còn ${G.water}L`,ok:G.water>=1&&G.thirst>10,go:()=>busy('Uống…',5,()=>{G.water--;G.thirst=Math.max(0,G.thirst-45);G.heat=Math.max(0,G.heat-8);SFX.drink()},{kind:'drink'})});
   A.push({t:'Ăn đồ khô',s:`Còn ${G.food} phần`,ok:G.food>=1&&G.hunger>15,go:()=>busy('Ăn…',15,()=>{G.food--;G.hunger=Math.max(0,G.hunger-35);G.thirst+=8},{kind:'eat'})});
   A.push({t:'Bịt mũi bằng khăn ướt',s:`Đỡ ngộp khói 2 tiếng · khăn ${G.inv.khan} + 1L`,ok:G.inv.khan>=1&&G.water>=1&&smokeBase()>0&&(G.mask||0)<120,go:()=>busy('Thấm nước khăn…',3,()=>{G.water--;G.mask=120;say('','Khăn ướt bịt mũi. Thở được hơn.')},{kind:'reach'})});
   return A}

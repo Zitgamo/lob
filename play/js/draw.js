@@ -36,6 +36,9 @@ const ENT={
       const gl=g.createRadialGradient(cx,cy,2,cx,cy,90*S);gl.addColorStop(0,'rgba(255,150,60,.55)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(cx-90*S,cy-90*S,180*S,180*S)}
     const st=Math.max(E.stove.fire,E.stove.steam);if(st>.02){const[cx,cy]=toScr(806,725);for(let i=0;i<6;i++){const ph=(tt*.35+i/6)%1;g.fillStyle=`rgba(235,235,230,${(1-ph)*.3*st})`;g.beginPath();g.arc(cx+Math.sin(tt+i)*10*S,cy-ph*120*S,(6+ph*16)*S,0,7);g.fill()}}
     if(E.phone.glow>.02){const p=G.p,onHand=p.anim==='phone';const[x,y]=onHand?toScr(p.x,p.y-95):toScr(180,712);const gr=g.createRadialGradient(x,y,2,x,y,110*S);gr.addColorStop(0,`rgba(140,190,255,${.45*E.phone.glow})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-110*S,y-110*S,220*S,220*S)}
+    // mưa tạt qua cửa sổ mở: hạt nước rơi xuống sàn, vũng ướt
+    if(G.rain&&G.winOpen){g.strokeStyle='rgba(190,215,240,.55)';g.lineWidth=1.2;for(let i=0;i<22;i++){const ph=(tt*1.6+i*.137)%1,x=540+((i*47)%110),[a,b]=toScr(x+ph*30,300+ph*260);g.beginPath();g.moveTo(a,b);g.lineTo(a+3*S,b+10*S);g.stroke()}
+      const[wa,wb]=toScr(590,575);g.fillStyle='rgba(150,190,230,.18)';g.beginPath();g.ellipse(wa,wb,70*S,18*S,0,0,7);g.fill()}
     // bóng chân zombie dưới khe cửa
     const nb=bangers('d904').length;if(nb){const[a,b]=toScr(712,505);for(let i=0;i<Math.min(3,nb);i++){const o=Math.sin(tt*1.3+i*2)*10*S;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(a+(20+i*30)*S+o,b-3*S,18*S,6*S)}}
     // khói luồn qua khe cửa
@@ -120,6 +123,7 @@ function drawHero(){
   drawWeapon(px,py,k,dir,an);
   // tay bó carton: hai khoanh nâu trên cẳng tay
   if(G.armor>0&&an!=='sleep'){const[a,b]=toScr(px,py);const kk=k*S;g.fillStyle='rgba(196,160,112,.95)';g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=1;for(const s of[-1,1]){const x=a+s*(dir==='left'||dir==='right'?3:10)*kk,y=b-26*kk;g.fillRect(x-3*kk,y,6*kk,7*kk);g.strokeRect(x-3*kk,y,6*kk,7*kk)}}
+  if(G.heat>70&&an!=='sleep'){const[x,y]=toScr(px,py-50*k),t2=now*2;g.fillStyle='rgba(170,210,255,.85)';for(let i=0;i<2;i++){const ph=(t2+i*.5)%1;g.beginPath();g.ellipse(x+(i?9:-9)*k*S,y+ph*14*k*S,1.6*k*S,2.4*k*S,0,0,7);g.fill()}}
   if(an==='sleep'){const[x,y]=toScr(px,py);g.fillStyle='rgba(230,230,255,.85)';g.font=`800 ${16*S*2}px "Be Vietnam Pro",system-ui`;g.fillText('z',x+30*S,y-60*S-(now*20%20)*S);g.fillText('Z',x+50*S,y-90*S-(now*20%20)*S)}
   if(G.busy&&an!=='sleep'){const[bx,by]=toScr(px,py-60*k);g.strokeStyle='rgba(255,211,107,.9)';g.lineWidth=3;g.beginPath();g.arc(bx,by-14,10,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-G.busy.left/G.busy.total));g.stroke()}
 }

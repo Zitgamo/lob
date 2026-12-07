@@ -125,7 +125,11 @@ function tick(m){
   G.min+=m;G.day=Math.floor(G.min/1440)+1;
   const hr=hh(),night=isNight(),hot=hr>=11&&hr<=16,inRoom=G.sc==='room';
   G.hunger+=h*3.2;G.thirst+=h*(hot?5.5:4);G.tired+=h*(G.busy&&G.busy.sleep?0:3.4);
-  G.heat=cl(G.heat+h*((hot?9:night?-6:2)-(G.fan&&inRoom?8:0)-(G.rain?6:0)),0,100);
+  // nóng: trưa hầm, đêm dịu. Quạt, gió cửa sổ, mưa tạt, rèm che nắng đều làm mát. Sốt thì cộng thêm (health.js).
+  {const win=inRoom&&G.winOpen,shade=inRoom&&G.curtain&&hot;
+   const rate=(hot?9:night?-6:2)-(G.fan&&inRoom?8:0)-(win?5:0)-(G.rain?(win||!inRoom?9:4):0)-(shade?3:0)+(inRoom&&!win&&hot?2:0);
+   const before=G.heat;G.heat=cl(G.heat+h*rate,0,100);G.heatTrend=rate;
+   if(G.heat>70){G.tired+=h*1.5;G.thirst+=h*2}}
   G.stress+=h*(1.2+(bangers('d904').length&&inRoom?4:0)+(zIn(G.sc).some(z=>z.st==='chase')?6:0)+(G.heat>70?2:0));
   if(G.fan){G.fanT=(G.fanT||0)+m;if(G.fanT>=60){G.fanT=0;G.bat=Math.max(0,G.bat-4);if(G.bat<=0){G.fan=false;say('','Quạt tắt. Hết pin.')}}if(inRoom)G.noiseNow=Math.max(G.noiseNow,8)}
   // khói
@@ -172,7 +176,7 @@ function hud(){
   $('goal').textContent='🎯 '+G.goal;$('atk').textContent=WPN[G.wpn].ic;$('thrN').textContent=G.inv.chai;{const u=Object.values(zl().unread).reduce((a,b)=>a+b,0)+Object.keys(zl().ask).length;$('zN').textContent=u||'';$('zN').style.display=u?'':'none'}
   const md=(ic,n,v,inv)=>{const x=inv?100-v:v;const c=x>75?'b':x>50?'w':'';return `<div class="md ${c}">${ic} ${n}<i><u style="width:${100-x}%"></u></i></div>`};
   const sm=smokeEff();
-  $('moods').innerHTML=md('❤️','Máu',G.hp,true)+md('🍚','Đói',G.hunger)+md('💧','Khát',G.thirst)+md('😴','Mệt',G.tired)+md('😰','Căng',G.stress)+md('🥵','Nóng',G.heat)+(sm>0?md('🌫️','Khói',sm):'')+healthMoods()+`<div class="md ${G.door<35?'b':''}">🚪 Cửa nhà ${Math.round(G.door)}%${G.sealed?' · dán kín':''}</div>`;
+  $('moods').innerHTML=md('❤️','Máu',G.hp,true)+md('🍚','Đói',G.hunger)+md('💧','Khát',G.thirst)+md('😴','Mệt',G.tired)+md('😰','Căng',G.stress)+md('🥵','Nóng'+(G.heatTrend>1?' ▲':G.heatTrend<-1?' ▼':''),G.heat)+(sm>0?md('🌫️','Khói',sm):'')+healthMoods()+`<div class="md ${G.door<35?'b':''}">🚪 Cửa nhà ${Math.round(G.door)}%${G.sealed?' · dán kín':''}</div>`;
   $('inv').innerHTML=`<div class="md">💧 ${G.water}L · 🍚 ${G.food}</div><div class="md">🔥 gas ${G.gas} · 🔋 ${G.bat}%</div><div class="md">${WPN[G.wpn].ic} ${WPN[G.wpn].n}</div>${G.armor?`<div class="md">🛡️ Tay bó carton ×${G.armor}</div>`:''}${G.kim?'<div class="md">✂️ Kìm cộng lực</div>':''}${G.torch?'<div class="md">🔦 Đèn pin chế</div>':''}${['baylon','bom','chot'].filter(k=>G.inv[k]).map(k=>`<div class="md">${ITEMS[k].ic} ${ITEMS[k].n} ×${G.inv[k]}</div>`).join('')}${G.mask>0?'<div class="md">🧣 Khăn ướt bịt mũi</div>':''}<div class="md ${G.noiseNow>30?'b':''}">🔊 ${G.noiseNow>30?'Ồn':G.noiseNow>8?'Khẽ':'Im'}${G.sneak?' · 🤫':''}</div>`;
 }
 
