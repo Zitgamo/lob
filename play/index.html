@@ -171,7 +171,7 @@ function newGame(){
   G={sc:'room',min:8*60,day:1,speed:1,over:false,busy:null,
      p:{x:560,y:700,tx:560,ty:700,dir:'down',wt:0,anim:null,animT:0,hurt:0,blink:3},
      hunger:20,thirst:20,tired:15,stress:25,heat:30,hp:100,
-     water:12,food:6,gas:4,bat:70,boards:0,tapchi:0,bangkeo:0,khan:0,chai:0,armor:0,wpn:'broom',kim:false,sneak:false,
+     water:12,food:6,gas:4,bat:70,boards:0,carton:0,bangkeo:0,khan:0,chai:0,armor:0,wpn:'broom',kim:false,sneak:false,
      door:60,curtain:false,fan:false,win:0,chairDoor:false,sealed:false,winOpen:false,
      ent:{chair:{at:0},door:{boards:0},win:{curt:0},fan:{ang:0,spd:0},stove:{fire:0,steam:0},ward:{open:false},phone:{glow:0},tub:{on:false,lv:0},bubble:null},
      doors:{d902:{open:false,locked:true,hp:50},d906:{open:false,locked:true,hp:40}},
@@ -192,7 +192,7 @@ const ZALO_FIRE=[['Cư dân 7.02','CHÁY TẦNG 7 RỒI!!! Ai còn ở trên th�
 /* ================= ĐỒ LỤC ĐƯỢC ================= */
 const LOOT={
  'room:ward':[()=>{G.bat+=25;return'Cục sạc dự phòng còn 25%. 🔋'},()=>{G.boards+=2;return'Tháo được 2 tấm ván kệ tủ. 🪵'},()=>{G.food+=2;return'Hai gói mì giấu sau chồng áo. 🍜'},()=>{G.bangkeo++;G.khan++;return'Cuộn <b>băng keo</b> đen và cái <b>khăn tắm</b> cũ. 🧻'}],
- 'room:phone':[()=>{G.tapchi+=2;return'Chồng <b>tạp chí</b> Mực Tím cũ dưới tủ đầu giường. Dày, cứng. 📚'}],
+ 'room:phone':[()=>{G.carton+=2;return'Dưới gầm tủ: mấy cái <b>hộp carton</b> Shopee, TikTok Shop gấp dẹp — tính để bán ve chai. 📦'}],
  'hall:fridge':[()=>{G.water+=1;G.chai+=2;return'Một chai Aquafina còn nước, hai <b>chai thủy tinh</b> rỗng. 💧🍾'},()=>{G.stress+=6;return'Mùi thịt hư xộc lên. Không còn gì ăn được.'}],
  'hall:bike':[()=>{G.food+=1;G.bangkeo++;return'Giỏ xe: ổ bánh mì khô và cuộn <b>băng keo</b> điện. 🥖'}],
  'r902:altar':[()=>{G.stress-=8;return'Ảnh thờ ông bà chú Sáu. Bao lì xì đỏ còn kẹp sau khung ảnh.'},()=>{G.bat+=15;return'Hộp quẹt, bó nhang, hai cục pin AA. +15% 🔋'}],
@@ -200,10 +200,10 @@ const LOOT={
  'r902:cab':[()=>{G.food+=3;G.chai+=2;return'Ba hộp cá mòi, hai <b>chai</b> nước mắm rỗng. 🐟🍾'},()=>{G.gas+=1;return'Một bình gas mini còn nguyên. 🔥'}],
  'r902:jar':[()=>{G.food+=2;return'Khạp gạo còn lưng lửng. +2 phần ăn 🍚'}],
  'r902:tools':[()=>{G.kim=true;G.wpn='hammer';G.bangkeo++;setGoal();return'Hộp đồ nghề sửa xe của chú Sáu: <b>kìm cộng lực</b>, <b>búa</b>, cuộn <b>băng keo</b>. ✂️🔨'}],
- 'r902:sofa':[()=>{G.tapchi+=3;G.khan++;return'Chồng báo Tuổi Trẻ, <b>tạp chí</b> Thế Giới Mới, cái <b>khăn</b> lau. 📚'}],
- 'r906:desk':[()=>{G.ev.note=1;G.stress+=8;return G.ev.minhGood?'Sổ tay của Minh: "Ngày 2. Anh 9.04 cho em nước. Ngày 4. Bị cào ở tay. Chắc không sao."':'Sổ tay của Minh: "Ngày 2. Anh 9.04 không mở cửa. Ngày 4. Bị cào ở tay. Chắc không sao."'},()=>{G.bat+=30;return'Sạc dự phòng Xiaomi còn 30%. 🔋'}],
+ 'r902:sofa':[()=>{G.carton+=3;G.khan++;return'Sau sofa: <b>thùng carton</b> sữa Vinamilk, thùng mì rỗng, cái <b>khăn</b> lau. 📦'}],
+ 'r906:desk':[()=>{G.ev.note=1;G.stress+=8;return G.ev.minhGood?'Tờ giấy note dán trên laptop của Minh: "Ngày 2. Anh 9.04 cho em nước. Ngày 4. Bị cào ở tay. Chắc không sao."':'Tờ giấy note dán trên laptop của Minh: "Ngày 2. Anh 9.04 không mở cửa. Ngày 4. Bị cào ở tay. Chắc không sao."'},()=>{G.bat+=30;return'Sạc dự phòng Xiaomi còn 30%. 🔋'}],
  'r906:bed':[()=>{G.water+=3;return'Dưới gầm giường: thùng nước suối còn 2 chai 1.5L. +3L 💧'}],
- 'r906:shelf':[()=>{G.food+=2;G.tapchi+=2;return'Hai ly mì Hảo Hảo, mấy cuốn <b>tạp chí</b> sau giáo trình Bách Khoa. 🍜📚'}],
+ 'r906:shelf':[()=>{G.food+=2;G.carton+=2;return'Hai ly mì Hảo Hảo. Cuốn <b>giáo trình</b> Giải tích dày như cục gạch, quấn tay được. 🍜📚'}],
  'r906:drawer':[()=>{G.ev.map=1;G.bangkeo++;return'Tờ thông báo phường: "Điểm sơ tán: SVĐ Thống Nhất". Cuộn <b>băng keo</b> trong. 📄'}],
 };
 const lootKey=o=>G.sc+':'+o.id,lootLeft=o=>{const L=LOOT[lootKey(o)];return L?L.length-(G.looted[lootKey(o)]||0):0};
@@ -300,7 +300,7 @@ function acts(o){
   return A.filter(Boolean);
 }
 function bagActs(){const A=[];
-  A.push({t:'Quấn tay bằng tạp chí + băng keo',s:`Tạp chí ${G.tapchi} · băng keo ${G.bangkeo} · đỡ 4 cú cắn (đang có ${G.armor})`,ok:G.tapchi>=1&&G.bangkeo>=1&&G.armor<8,go:()=>{SFX.tape();busy('Quấn tạp chí, dán băng keo…',10,()=>{G.tapchi--;G.bangkeo--;G.armor=Math.min(8,G.armor+4);say('','Hai cẳng tay quấn tạp chí cứng ngắc. Cắn không thủng ngay được. 🛡️')},{kind:'tape'})}});
+  A.push({t:'Quấn tay bằng carton + băng keo',s:`Carton ${G.carton} · băng keo ${G.bangkeo} · đỡ 4 cú cắn (đang có ${G.armor})`,ok:G.carton>=1&&G.bangkeo>=1&&G.armor<8,go:()=>{SFX.tape();busy('Gấp carton nhiều lớp, quấn băng keo…',10,()=>{G.carton--;G.bangkeo--;G.armor=Math.min(8,G.armor+4);say('','Hai cẳng tay bó carton nhiều lớp, quấn băng keo kín. Cắn không thủng ngay được. 🛡️')},{kind:'tape'})}});
   A.push({t:'Băng vết thương',s:`Khăn ${G.khan} + băng keo ${G.bangkeo} · +20 máu`,ok:G.khan>=1&&G.bangkeo>=1&&G.hp<95,go:()=>busy('Băng bó…',10,()=>{G.khan--;G.bangkeo--;G.hp=Math.min(100,G.hp+20)},{kind:'tape'})});
   A.push({t:'Uống nước mang theo',s:`Còn ${G.water}L`,ok:G.water>=1&&G.thirst>10,go:()=>busy('Uống…',5,()=>{G.water--;G.thirst=Math.max(0,G.thirst-45);SFX.drink()},{kind:'drink'})});
   A.push({t:'Ăn đồ khô',s:`Còn ${G.food} phần`,ok:G.food>=1&&G.hunger>15,go:()=>busy('Ăn…',15,()=>{G.food--;G.hunger=Math.max(0,G.hunger-35);G.thirst+=8},{kind:'eat'})});
@@ -353,7 +353,7 @@ const hitZ=(ix,iy)=>zIn(G.sc).find(z=>{const k=SC[G.sc].k(z.y);return Math.abs(i
 const objC=o=>[(o.r[0]+o.r[2])/2,(o.r[1]+o.r[3])/2];
 function nearObj(){const p=G.p;let best=null,bd=1e9;for(const o of objs()){const d=Math.hypot(o.st[0]-p.x,o.st[1]-p.y);if(d<bd){bd=d;best=o}}return bd<(G.sc==='hall'?110:120)?best:null}
 function openMenu(o,sx,sy){const A=acts(o);if(!A.length)return;const m=$('menu');
-  const head=o.id==='bag'?`🎒 Ba lô · 📚${G.tapchi} 🧻${G.bangkeo} 🧣${G.khan} 🍾${G.chai} 🪵${G.boards}`:o.n;
+  const head=o.id==='bag'?`🎒 Ba lô · 📦${G.carton} 🧻${G.bangkeo} 🧣${G.khan} 🍾${G.chai} 🪵${G.boards}`:o.n;
   m.innerHTML=`<h4>${head}</h4>`+A.map((a,i)=>`<button data-i="${i}" ${a.ok?'':'disabled'}><b>${a.t}</b>${a.s?`<small>${a.s}</small>`:''}</button>`).join('');
   m.classList.add('on');const mw=250,mh=m.offsetHeight;m.style.left=cl(sx-mw/2,8,W-mw-8)+'px';m.style.top=cl(sy-mh-10,50,H-mh-8)+'px';
   m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();ac();const a=A[+b.dataset.i];if(a.ok){SFX.ok();a.go()}})}
@@ -456,7 +456,7 @@ function updateZ(dt){
   }
 }
 function bite(z){const p=G.p;
-  if(G.armor>0){G.armor--;const dmg=RI(1,2);G.hp-=dmg;SFX.block();fx('🛡️ ĐỠ',p.x,p.y-190,'#cfe3ff');G.shake=.2;if(G.armor===0)say('bad','','Lớp tạp chí rách nát. Tay trần rồi.',3000);return}
+  if(G.armor>0){G.armor--;const dmg=RI(1,2);G.hp-=dmg;SFX.block();fx('🛡️ ĐỠ',p.x,p.y-190,'#cfe3ff');G.shake=.2;if(G.armor===0)say('bad','','Lớp carton bung rách. Tay trần rồi.',3000);return}
   const dmg=RI(7,13);G.hp-=dmg;G.stress+=6;p.hurt=.4;SFX.hurt();G.shake=.4;fx('-'+dmg+' ❤️',p.x,p.y-190,'#ff6a55');interrupt('Bị cào! Đang làm phải bỏ dở.');
   if(G.hp<=0)die(z.name==='Minh'?'Minh. Cậu sinh viên ở cuối hành lang.':'Bị cắn ở tầng 9, cách cửa nhà mấy bước chân.')}
 function faceZ(z,dx,dy){if(Math.abs(dx)>Math.abs(dy)*1.1)z.dir=dx>0?'right':'left';else z.dir=dy>0?'down':'up'}
@@ -499,13 +499,13 @@ function tick(m){
   if(G.hp<=0)return die(smk>45?'Ngạt khói. Khói đen từ tầng 7 lấp đầy '+SC[G.sc].n.toLowerCase()+'.':G.thirst>90?'Chết khát.':G.heat>85?'Sốc nhiệt. Sài Gòn tháng Tư, không điện, không quạt.':'Kiệt sức. Nằm xuống và không dậy nữa.');
 }
 function save(){try{if(!G||G.over)return;const c=JSON.parse(JSON.stringify(G));c.busy=null;c.p.anim=null;c.fx=[];c.proj=null;localStorage.setItem('lob_v2',JSON.stringify(c))}catch(e){}}
-function load(){try{const c=JSON.parse(localStorage.getItem('lob_v2')||'null');if(!c)return false;G=c;G.busy=null;frame();closeScr();$('sneak').classList.toggle('on',!!G.sneak);say('','Đã tải lại ván đang chơi.');return true}catch(e){return false}}
+function load(){try{const c=JSON.parse(localStorage.getItem('lob_v2')||'null');if(!c)return false;G=c;G.carton=G.carton||G.tapchi||0;G.busy=null;frame();closeScr();$('sneak').classList.toggle('on',!!G.sneak);say('','Đã tải lại ván đang chơi.');return true}catch(e){return false}}
 setInterval(save,15000);
 const kills=()=>G.z.filter(z=>z.dead).length;
 function die(why){try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;G.busy=null;$('busy').classList.remove('on');closeMenu();
   scr(`<h2>ĐÂY LÀ CÁCH BẠN CHẾT</h2><p style="font-size:18px"><b>${why}</b></p><p class="dim">Ngày ${G.day}, ${hh()} giờ. Hạ ${kills()} con.</p>`,'Chơi lại',newGame)}
 function win(){try{localStorage.removeItem('lob_v2')}catch(e){}G.over=true;closeMenu();
-  scr(`<h2>HẾT PHẦN 1 · TẦNG 9</h2><p>Bạn đẩy cánh cửa cầu thang. Khói đen cuộn lên từ bên dưới. Mùi cháo hành của bà Tư tầng 8 lẫn trong mùi khét.</p><p>${G.ev.map?'Trong túi: tờ thông báo của Minh, đường Nguyễn Kim khoanh đỏ tới SVĐ Thống Nhất.':'Bạn không biết đi đâu, chỉ biết phải đi xuống.'}</p><p class="dim">Ngày ${G.day}. Mang theo ${G.water}L nước · ${G.food} phần ăn · ${WPN[G.wpn].n}${G.armor?` · tay quấn tạp chí (${G.armor})`:''}. Hạ ${kills()} con.<br>Phần 2: tầng 8 — bà Tư, tầng 7 — đám cháy. Đang làm.</p>`,'Chơi lại',newGame)}
+  scr(`<h2>HẾT PHẦN 1 · TẦNG 9</h2><p>Bạn đẩy cánh cửa cầu thang. Khói đen cuộn lên từ bên dưới. Mùi cháo hành của bà Tư tầng 8 lẫn trong mùi khét.</p><p>${G.ev.map?'Trong túi: tờ thông báo của Minh, đường Nguyễn Kim khoanh đỏ tới SVĐ Thống Nhất.':'Bạn không biết đi đâu, chỉ biết phải đi xuống.'}</p><p class="dim">Ngày ${G.day}. Mang theo ${G.water}L nước · ${G.food} phần ăn · ${WPN[G.wpn].n}${G.armor?` · tay bó carton (${G.armor})`:''}. Hạ ${kills()} con.<br>Phần 2: tầng 8 — bà Tư, tầng 7 — đám cháy. Đang làm.</p>`,'Chơi lại',newGame)}
 
 /* ================= HUD ================= */
 function hud(){
@@ -514,7 +514,7 @@ function hud(){
   const md=(ic,n,v,inv)=>{const x=inv?100-v:v;const c=x>75?'b':x>50?'w':'';return `<div class="md ${c}">${ic} ${n}<i><u style="width:${100-x}%"></u></i></div>`};
   const sm=smokeEff();
   $('moods').innerHTML=md('❤️','Máu',G.hp,true)+md('🍚','Đói',G.hunger)+md('💧','Khát',G.thirst)+md('😴','Mệt',G.tired)+md('😰','Căng',G.stress)+md('🥵','Nóng',G.heat)+(sm>0?md('🌫️','Khói',sm):'')+`<div class="md ${G.door<35?'b':''}">🚪 Cửa nhà ${Math.round(G.door)}%${G.sealed?' · dán kín':''}</div>`;
-  $('inv').innerHTML=`<div class="md">💧 ${G.water}L · 🍚 ${G.food}</div><div class="md">🔥 gas ${G.gas} · 🔋 ${G.bat}%</div><div class="md">${WPN[G.wpn].ic} ${WPN[G.wpn].n}</div>${G.armor?`<div class="md">🛡️ Tay quấn tạp chí ×${G.armor}</div>`:''}${G.kim?'<div class="md">✂️ Kìm cộng lực</div>':''}${G.mask>0?'<div class="md">🧣 Khăn ướt bịt mũi</div>':''}<div class="md ${G.noiseNow>30?'b':''}">🔊 ${G.noiseNow>30?'Ồn':G.noiseNow>8?'Khẽ':'Im'}${G.sneak?' · 🤫':''}</div>`;
+  $('inv').innerHTML=`<div class="md">💧 ${G.water}L · 🍚 ${G.food}</div><div class="md">🔥 gas ${G.gas} · 🔋 ${G.bat}%</div><div class="md">${WPN[G.wpn].ic} ${WPN[G.wpn].n}</div>${G.armor?`<div class="md">🛡️ Tay bó carton ×${G.armor}</div>`:''}${G.kim?'<div class="md">✂️ Kìm cộng lực</div>':''}${G.mask>0?'<div class="md">🧣 Khăn ướt bịt mũi</div>':''}<div class="md ${G.noiseNow>30?'b':''}">🔊 ${G.noiseNow>30?'Ồn':G.noiseNow>8?'Khẽ':'Im'}${G.sneak?' · 🤫':''}</div>`;
 }
 
 /* ================= VẼ ================= */
@@ -632,8 +632,8 @@ function drawHero(){
   const row=sh===HM.hurt?0:ROW[dir]??2,k=kAt(G.sc,py)*(G.sneak&&!an?.94:1);
   if(an!=='sleep')shadow(px,py,k);
   sprite(HERO,fr*64,sh.y+row*64,px,py+(G.sneak&&!an?3:0),k,rot,`brightness(${bright()}) saturate(.85)${p.hurt>0?' sepia(1) hue-rotate(-30deg) saturate(4)':''}`);
-  // tay quấn tạp chí: hai khoanh xám trên cẳng tay
-  if(G.armor>0&&an!=='sleep'){const[a,b]=toScr(px,py);const kk=k*S;g.fillStyle='rgba(205,200,185,.9)';g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=1;for(const s of[-1,1]){const x=a+s*(dir==='left'||dir==='right'?3:10)*kk,y=b-26*kk;g.fillRect(x-3*kk,y,6*kk,7*kk);g.strokeRect(x-3*kk,y,6*kk,7*kk)}}
+  // tay bó carton: hai khoanh nâu trên cẳng tay
+  if(G.armor>0&&an!=='sleep'){const[a,b]=toScr(px,py);const kk=k*S;g.fillStyle='rgba(196,160,112,.95)';g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=1;for(const s of[-1,1]){const x=a+s*(dir==='left'||dir==='right'?3:10)*kk,y=b-26*kk;g.fillRect(x-3*kk,y,6*kk,7*kk);g.strokeRect(x-3*kk,y,6*kk,7*kk)}}
   if(an==='sleep'){const[x,y]=toScr(px,py);g.fillStyle='rgba(230,230,255,.85)';g.font=`800 ${16*S*2}px "Be Vietnam Pro",system-ui`;g.fillText('z',x+30*S,y-60*S-(now*20%20)*S);g.fillText('Z',x+50*S,y-90*S-(now*20%20)*S)}
   if(G.busy&&an!=='sleep'){const[bx,by]=toScr(px,py-60*k);g.strokeStyle='rgba(255,211,107,.9)';g.lineWidth=3;g.beginPath();g.arc(bx,by-14,10,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-G.busy.left/G.busy.total));g.stroke()}
 }
@@ -662,7 +662,7 @@ scr(`<h1>LÔ B · TẦNG 9</h1><p><b>Sài Gòn mất điện. Bạn ở phòng 9
 <ul><li><b>Bấm đồ vật</b> để hiện menu hành động, <b>bấm sàn</b> để đi. Phím: WASD đi, <b>E</b> tương tác.</li>
 <li>Cửa sắt mở được bất cứ lúc nào. Ra ngoài thì lục nhà hàng xóm, tìm đường xuống cầu thang bộ.</li>
 <li><b>Đánh</b>: F / 🧹. <b>Rón rén</b>: C / 🤫 — không tiếng bước, khó bị thấy, đánh lén ×3. <b>Ném chai</b>: G / 🍾 — tiếng vỡ dụ zombie đi chỗ khác.</li>
-<li><b>Ba lô</b> 🎒 (B): quấn tạp chí + băng keo vào tay để đỡ cắn, băng vết thương, khăn ướt bịt mũi khi có khói.</li>
+<li><b>Ba lô</b> 🎒 (B): bó carton (hộp Shopee) + băng keo vào tay để đỡ cắn, băng vết thương, khăn ướt bịt mũi khi có khói.</li>
 <li>Dụ zombie vào phòng 9.02/9.06 rồi <b>ra và đóng sập cửa</b> để nhốt chúng lại.</li></ul>
 <p class="dim" style="font-size:11.5px">Nhân vật & zombie: Universal LPC Spritesheet (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY) — bluecarrot16, JaidynReiman, ElizaWy, BenCreating, Redshrike, wulax, makrohn, MrBeast, Durrani, Evert, TheraHedwig, MuffinElZangano. Chi tiết: spr/CREDITS.txt</p>`,'Bắt đầu',newGame);
 {let has=false;try{has=!!localStorage.getItem('lob_v2')}catch(e){} if(has){const b=document.createElement('button');b.className='go';b.style.background='#2f4a3a';b.textContent='Chơi tiếp ván đang dở';b.onclick=()=>{ac();load()};$('box').appendChild(b)}
