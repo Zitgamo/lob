@@ -106,6 +106,33 @@ function drawOverlay(){const E=G.ent;
 const bright=()=>{const hr=hh()+(G.min%60)/60,da=hr>=6&&hr<=18?Math.sin((hr-6)/12*Math.PI):0;return(.62+da*.33-SC[G.sc].dark).toFixed(2)};
 function sprite(im,sx,sy,x,y,k,rot,filt,wx=1){const[a,b]=toScr(x,y);g.save();g.translate(a,b);if(rot)g.rotate(rot);g.imageSmoothingEnabled=false;g.filter=filt;g.drawImage(im,sx,sy,64,64,-32*k*S*wx,-60*k*S,64*k*S*wx,64*k*S);g.restore()}
 function shadow(x,y,k){const[a,b]=toScr(x,y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(a,b,15*k*S/2.2,5*k*S/2.2,0,0,7);g.fill()}
+/* ---- 3D: chọn hoạt cảnh theo trạng thái; trả false thì vẽ sprite cũ ---- */
+const D3={on:!new URLSearchParams(location.search).has('2d')};
+// màu zombie 3D: kéo về tông xám xanh, bệch cho hợp nền
+const ZT3={walker:' saturate(.55) sepia(.25)',bloat:' hue-rotate(150deg) saturate(.45) sepia(.3)',shrieker:' saturate(.25) brightness(1.15) sepia(.2)',crawler:' saturate(.4) sepia(.35) brightness(.85)'};
+const yawOf=(dx,dy)=>Math.atan2(dx,dy),YAWDIR={down:0,right:Math.PI/2,left:-Math.PI/2,up:Math.PI};
+const WMESH={broom:'WoodenBat_Barbed',hammer:'Axe',spear:'Spear'};
+function hero3D(px,py,k,filt){if(!D3.on||!window.R3D||!R3D.ready)return false;const p=G.p,an=p.anim,moving=!G.busy&&Math.hypot(p.tx-p.x,p.ty-p.y)>3;
+  let A='Idle',o={weapon:WMESH[G.wpn]};
+  if(an==='sleep'){A='Death';o.once=1}
+  else if(an==='atk'){A=G.wpn==='spear'?'Stab':'Slash';o.once=1;o.speed=1.8;o.restart=(p.animT||0)<.03;o.fade=.08}
+  else if(p.hurt>0){A='HitReact';o.once=1;o.speed=1.4}
+  else if(['hammer','pry','push'].includes(an)){A='Punch';o.speed=1.1}
+  else if(['search','craft','cook','sit','tape','seal','wardS'].includes(an))A='Duck';
+  else if(an==='drink'||an==='eat')A='Yes';
+  else if(moving){A='Walk';o.speed=G.sneak?.55:1.3}
+  let yaw=YAWDIR[p.dir]??0;if(moving)yaw=yawOf(p.tx-p.x,p.ty-p.y);if(an==='sleep')yaw=-1.2;
+  const[a,b]=toScr(px,py);return R3D.draw(g,'hero','hero',A,o,yaw,a,b,50*k*S,filt)}
+function z3D(z,k,filt){if(!D3.on||!window.R3D||!R3D.ready)return false;z.id=z.id||'z'+Math.random().toString(36).slice(2);
+  const T=ZTYPES[z.type||'walker'];let A='Idle',o={};const kind=z.type||'walker';
+  if(z.dead||z.st==='dormant'){A='Death';o.once=1}
+  else if(z.stun>0){A='HitReact';o.speed=.6}
+  else if(z.swing>0){A=kind==='crawler'?'Crawl':'Punch';o.once=1;o.speed=1.5;o.restart=z.swing>.45}
+  else if(z.hurtT>0){A='HitReact';o.once=1;o.speed=1.5}
+  else if(T.crawl)A='Crawl';
+  else if(z.moving){A=z.st==='chase'?'Run_Arms':'Walk';o.speed=z.st==='chase'?.62:.75}
+  let yaw=YAWDIR[z.dir]??0;if(z.st==='chase')yaw=yawOf(G.p.x-z.x,G.p.y-z.y);else if(z.moving)yaw=yawOf(z.tx-z.x,z.ty-z.y);
+  const[a,b]=toScr(z.x,z.y);return R3D.draw(g,z.id,kind,A,o,yaw,a,b,50*k*S*(T.sc||1)*(kind==='crawler'?1.15:kind==='bloat'?.9:.95),filt)}
 function drawHero(){
   if(!HERO.complete||!HERO.naturalWidth)return;const p=G.p,an=p.anim,at=p.animT||0,now=performance.now()/1000;
   const moving=!G.busy&&Math.hypot(p.tx-p.x,p.ty-p.y)>3;let px=p.x,py=p.y,dir=p.dir,sh,fr,rot=0;const lp=(n,fps)=>Math.floor(at*fps)%n;
@@ -119,8 +146,8 @@ function drawHero(){
   else{sh=HM.idle;fr=Math.floor(now*1.6)%2}
   const row=sh===HM.hurt?0:ROW[dir]??2,k=kAt(G.sc,py)*(G.sneak&&!an?.94:1);
   if(an!=='sleep')shadow(px,py,k);
-  sprite(HERO,fr*64,sh.y+row*64,px,py+(G.sneak&&!an?3:0),k,rot,`brightness(${bright()}) saturate(.85)${heroTint()}${p.hurt>0?' sepia(1) hue-rotate(-30deg) saturate(4)':''}`);
-  drawWeapon(px,py,k,dir,an);
+  {const filt=`brightness(${bright()}) saturate(.85)${heroTint()}${p.hurt>0?' sepia(1) hue-rotate(-30deg) saturate(4)':''}`;
+   if(!hero3D(px,py,kAt(G.sc,py),filt)){sprite(HERO,fr*64,sh.y+row*64,px,py+(G.sneak&&!an?3:0),k,rot,filt);drawWeapon(px,py,k,dir,an)}}
   // tay bó carton: hai khoanh nâu trên cẳng tay
   if(G.armor>0&&an!=='sleep'){const[a,b]=toScr(px,py);const kk=k*S;g.fillStyle='rgba(196,160,112,.95)';g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=1;for(const s of[-1,1]){const x=a+s*(dir==='left'||dir==='right'?3:10)*kk,y=b-26*kk;g.fillRect(x-3*kk,y,6*kk,7*kk);g.strokeRect(x-3*kk,y,6*kk,7*kk)}}
   if(G.heat>70&&an!=='sleep'){const[x,y]=toScr(px,py-50*k),t2=now*2;g.fillStyle='rgba(170,210,255,.85)';for(let i=0;i<2;i++){const ph=(t2+i*.5)%1;g.beginPath();g.ellipse(x+(i?9:-9)*k*S,y+ph*14*k*S,1.6*k*S,2.4*k*S,0,0,7);g.fill()}}
@@ -139,7 +166,8 @@ function drawZ(z){
   if(!z.dead&&z.st!=='dormant')shadow(z.x,z.y,k);
   // con bò: chỉ thấy khi tới gần
   if(T.crawl&&!z.dead){const d=Math.hypot(z.x-G.p.x,z.y-G.p.y);g.globalAlpha=cl(1.3-d/260,.08,1)}
-  sprite(ZOMB,fr*64,sh.y+row*64,z.x,z.y+(T.crawl&&!z.dead?6:0),k,0,`brightness(${bright()})${T.filt}${z.hurtT>0?' brightness(1.8)':''}`,T.wx);g.globalAlpha=1;
+  {const filt=`brightness(${bright()})${D3.on&&window.R3D&&R3D.ready?ZT3[z.type||'walker']:T.filt}${z.hurtT>0?' brightness(1.8)':''}`;
+   if(!z3D(z,kAt(z.sc,z.y),filt))sprite(ZOMB,fr*64,sh.y+row*64,z.x,z.y+(T.crawl&&!z.dead?6:0),k,0,filt,T.wx);g.globalAlpha=1}
   if(z.dead||z.st==='dormant'){const[a,b]=toScr(z.x,z.y);g.fillStyle='rgba(90,0,0,.45)';g.beginPath();g.ellipse(a,b-4*k*S,14*k*S,4*k*S,0,0,7);g.fill()}
   if(!z.dead&&z.hp<z.max){const[a,b]=toScr(z.x,z.y-52*k);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(a-20,b,40,5);g.fillStyle='#c33';g.fillRect(a-20,b,40*Math.max(0,z.hp/z.max),5)}
   // dấu hiệu nhận biết: ? đang dò, ! đang đuổi
