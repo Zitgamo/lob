@@ -32,6 +32,7 @@ function acts(o){
   case 'win':
     A.push({t:G.curtain?'Vén rèm':'Kéo rèm',s:G.curtain?'Sáng hơn · lộ ánh sáng ban đêm':'Tối lại',ok:true,go:()=>busy('Kéo rèm…',2,()=>{G.curtain=!G.curtain},{kind:'reach'})});
     A.push({t:G.winOpen?'Đóng kính cửa sổ':'Mở kính cửa sổ',s:G.winOpen?'':'Thông bớt khói · nghe rõ tiếng ngoài đường',ok:true,go:()=>busy('Đẩy kính…',3,()=>{G.winOpen=!G.winOpen;noise(6)},{kind:'reach'})});
+    A.push(...basketActs());
     A.push({t:'Nhìn ra ngoài',s:'Xem tình hình',ok:true,go:()=>busy('Nhìn qua song sắt…',10,()=>{G.stress+=4;say('',smokeBase()>0?'Khói đen cuồn cuộn từ mấy ô cửa sổ tầng 7. Không có xe cứu hỏa.':pick(isNight()?['Sài Gòn tối om. Xa xa có đám cháy hướng Chợ Lớn.','Dưới hẻm, mấy cái bóng đứng im giữa đường.']:['Đường Trần Hưng Đạo vắng tanh. Một con chó chạy ngang.','Khói đen bốc lên từ hướng chợ An Đông.']))},{kind:'look'})});
     A.push({t:'Hứng nước mưa',s:G.rain?`Thò thau qua song sắt · +${G.loc?5:3}L${G.loc?' (có bình lọc)':''}`:'Chỉ khi trời mưa',ok:G.rain,go:()=>{G.ent.tub.on=true;busy('Hứng nước…',40,()=>{const v=G.loc?5:3;G.water+=v;G.ent.tub.lv=0;say('',`Mưa Sài Gòn ào ào. +${v} lít nước.`)},{kind:'tub'})}});
     if(L)A.push(lootAct(o,'Gỡ giá phơi đồ',10,6));
@@ -56,7 +57,8 @@ function acts(o){
     A.push({t:G.fan?'Tắt quạt':'Bật quạt (pin)',s:G.fan?'':`Pin ${G.bat}% · −nóng · vo ve nhỏ`,ok:G.fan||G.bat>0,go:()=>busy('…',1,()=>{G.fan=!G.fan},{kind:'reach'})});break;
   case 'phone':
     if(L)A.push(L);
-    A.push({t:'Lướt nhóm Zalo',s:`−5% pin (còn ${G.bat}%) · màn hình sáng`,ok:G.bat>=5,go:()=>busy('Lướt Zalo…',15,()=>{G.ent.phone.glow=1;G.bat-=5;G.lightNow=Math.max(G.lightNow,15);G.stress+=3;const m=pick(smokeBase()>0?ZALO_FIRE:ZALO);SFX.zalo();say('z','💬 Cư dân Lô B · '+m[0],m[1],6000)},{kind:'phone'})});
+    A.push({t:'Mở Zalo',s:'Nhóm cư dân & tin nhắn riêng · 1% pin',ok:G.bat>0,go:()=>openZalo()});
+    if(0)A.push({t:'Lướt nhóm Zalo',s:`−5% pin (còn ${G.bat}%) · màn hình sáng`,ok:G.bat>=5,go:()=>busy('Lướt Zalo…',15,()=>{G.ent.phone.glow=1;G.bat-=5;G.lightNow=Math.max(G.lightNow,15);G.stress+=3;const m=pick(smokeBase()>0?ZALO_FIRE:ZALO);SFX.zalo();say('z','💬 Cư dân Lô B · '+m[0],m[1],6000)},{kind:'phone'})});
     A.push({t:'Xem lại ảnh gia đình',s:'−căng thẳng · −2% pin',ok:G.bat>=2,go:()=>busy('Lướt ảnh cũ…',20,()=>{G.bat-=2;G.stress-=12;say('','Ảnh Tết năm ngoái ở quê. Mọi người cười rất tươi.')},{kind:'phone'})});break;
   }
   if(sc==='hall')switch(o.id){
@@ -112,7 +114,7 @@ function bagActs(){const A=[];
 
 
 /* ================= ĐÁNH · NÉM ================= */
-function animOf(kind){return{craft:'search',wardS:'search',ward:'hammer',winBoard:'hammer',doorBoard:'hammer',chairMove:'push',chairBack:'push',seal:'search',tape:'search',tub:'reach'}[kind]||kind||'reach'}
+function animOf(kind){return{basket:'reach',craft:'search',wardS:'search',ward:'hammer',winBoard:'hammer',doorBoard:'hammer',chairMove:'push',chairBack:'push',seal:'search',tape:'search',tub:'reach'}[kind]||kind||'reach'}
 function busy(label,mins,done,opt={}){G.busy={label,left:mins,total:mins,done,sleep:opt.sleep,kind:opt.kind};G.p.anim=opt.sleep?'sleep':animOf(opt.kind);G.p.animT=0;$('busy').textContent=label;$('busy').classList.add('on');closeMenu()}
 function interrupt(why){if(!G.busy)return;G.busy=null;G.p.anim=null;$('busy').classList.remove('on');say('bad','',why,3000)}
 function releaseBangers(did){for(const z of G.z)if(!z.dead&&z.st==='bang'&&z.door===did&&z.sc!=='hall'){z.sc='hall';[z.x,z.y]=BANGPOS[did+'@hall'];z.st='chase';z.lost=0}

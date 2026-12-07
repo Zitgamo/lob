@@ -66,6 +66,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rc button:disabled{background:#222c30;opacity:.5;cursor:default}
 .card{margin-top:12px}.card img{max-width:100%;max-height:46vh;margin:0 auto;border-radius:12px;border:1px solid #2a3a40;display:block}
 .cb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cb button{min-height:46px;border-radius:12px;border:1px solid #3a4a50;background:#16242a;font-weight:800}
+#zalo{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:flex-end;padding:12px;pointer-events:none}
+#zalo.on{display:flex}
+#zalo .ph{pointer-events:auto;width:min(94vw,380px);height:min(86vh,680px);display:flex;flex-direction:column;background:#eef1f5;color:#111;border-radius:26px;border:6px solid #111;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#zHead{display:flex;align-items:center;gap:8px;background:#0068ff;color:#fff;padding:10px 12px}#zHead b{font-size:18px}#zHead span{flex:1;font-size:12px;opacity:.95}
+#zHead i{font-style:normal;font-weight:800}#zHead i.y{color:#c6ffd6}#zHead i.n{color:#ffd0c8}#zHead button{background:rgba(255,255,255,.2);border:0;border-radius:8px;width:32px;height:32px;color:#fff}
+#zTabs{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff;border-bottom:1px solid #dde3ea;flex:none}
+#zTabs button{flex:none;border:1px solid #d5dce4;background:#f5f7fa;border-radius:99px;padding:5px 10px;font-size:13px;color:#222;white-space:nowrap}
+#zTabs button.on{background:#0068ff;color:#fff;border-color:#0068ff}
+#zTabs em{font-style:normal;background:#ef4433;color:#fff;border-radius:99px;padding:0 6px;margin-left:5px;font-size:11px}#zTabs em.q{background:#f0a020}
+#zMsgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.zm{display:flex;gap:6px;align-items:flex-end;max-width:88%}.zm.me{align-self:flex-end;flex-direction:row-reverse}
+.zm .av{font-size:22px}.zm small{display:block;font-size:11px;color:#6b7785;margin:0 4px 2px}
+.zm p{margin:0;background:#fff;border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.zm.me p{background:#d6e9ff}.zE{color:#6b7785;text-align:center}
+#zOpts{flex:none;display:grid;gap:6px;padding:8px;background:#fff;border-top:1px solid #dde3ea;max-height:40%;overflow-y:auto}
+#zOpts button{text-align:left;border:1px solid #b9d3ff;background:#f0f6ff;border-radius:12px;padding:8px 10px;font-size:14px;color:#0a3c8c;font-weight:700;min-height:44px}
+#zOpts button small{display:block;font-weight:400;color:#5a6b80;font-size:12px}#zOpts button:disabled{opacity:.45}
+#zN{position:absolute;right:-2px;top:-2px;background:#ef4433;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:0 6px;min-width:18px}
 #scr{position:fixed;inset:0;background:rgba(3,5,6,.92);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 #scr.off{display:none}
 .box{max-width:580px;width:100%;max-height:94vh;overflow:auto;background:#0e1518;border:1px solid #24323a;border-radius:18px;padding:22px}
@@ -89,8 +107,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="btns">
   <button id="sneak" title="Rón rén (C)">🤫</button><button id="atk" title="Đánh (F)">🧹</button>
   <button id="bag" title="Ba lô (B)">🎒</button><button id="thr" title="Ném chai (G)">🍾<small id="thrN">0</small></button>
+  <button id="zBtn" title="Zalo (Z)">📱<span id="zN"></span></button>
 </div>
 <div id="craft"><div class="cp"><h3>🛠️ Chế đồ <button id="craftX">Đóng ✕</button></h3><div id="craftInv"></div><div id="craftList"></div></div></div>
+<div id="zalo"><div class="ph"><div id="zHead"></div><div id="zTabs"></div><div id="zMsgs"></div><div id="zOpts"></div></div></div>
 <div id="scr"><div class="box" id="box"></div></div>
 
 <script src="js/core.js"></script>
@@ -101,6 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/craft.js"></script>
+<script src="js/zalo.js"></script>
 <script src="js/share.js"></script>
 <script src="js/main.js"></script>
 </body>

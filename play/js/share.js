@@ -12,9 +12,10 @@ function storyLines(kind,why){
   const L=[];const k=kills(),st=G.stats||{};
   const minh=G.z.find(z=>z.name==='Minh');
   if(minh&&minh.dead)L.push('Đã tiễn Minh');else if(G.ev.minhGood)L.push('Đã cứu Minh');else if(G.ev.minhDone)L.push('Bỏ mặc Minh');
+  {const r=zl().rep;if(r>=5)L.push(`Uy tín Zalo +${r}`);else if(r<=-5)L.push(`Bị nhóm Zalo ghét (${r})`);if(G.ev.naHelped)L.push('Cứu bé Na');else if(G.ev.naIgnored)L.push('Bỏ mặc bé Na')}
   if(k)L.push(`Hạ ${k} con`);if(st.trapped)L.push(`Nhốt ${st.trapped} con sau cửa`);if(st.crafted)L.push(`Chế ${st.crafted} món`);
   if(st.thrown)L.push(`Ném ${st.thrown} chai`);if(G.sealed)L.push('Dán kín cửa');if(G.wpn==='spear')L.push('Cầm giáo cán chổi');
-  return L.slice(0,5)}
+  return L.slice(0,6)}
 function wrap(c,text,maxW){const words=text.split(' '),lines=[];let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(c.measureText(t).width>maxW&&ln){lines.push(ln);ln=w}else ln=t}if(ln)lines.push(ln);return lines}
 async function makeCard(kind,why){
   try{await document.fonts.ready}catch(e){}

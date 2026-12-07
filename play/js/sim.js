@@ -29,7 +29,7 @@ const K={};addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Escape'){clos
 addEventListener('keyup',e=>{K[e.code]=0});
 function toggleSneak(){if(!G)return;G.sneak=!G.sneak;$('sneak').classList.toggle('on',G.sneak);say('',G.sneak?'🤫 Rón rén: đi chậm, không ai nghe tiếng bước, khó bị nhìn thấy. Đánh lén từ sau lưng gây ×3.':'Đi bình thường.',2500)}
 function openBag(){if(!G||G.over||G.busy)return;ac();openMenu({id:'bag',n:'Ba lô'},W-150,H-160)}
-$('atk').onclick=e=>{e.stopPropagation();attack()};$('sneak').onclick=e=>{e.stopPropagation();toggleSneak()};$('thr').onclick=e=>{e.stopPropagation();toggleAim()};$('bag').onclick=e=>{e.stopPropagation();openBag()};
+$('zBtn').onclick=e=>{e.stopPropagation();zOpen?closeZalo():openZalo()};$('atk').onclick=e=>{e.stopPropagation();attack()};$('sneak').onclick=e=>{e.stopPropagation();toggleSneak()};$('thr').onclick=e=>{e.stopPropagation();toggleAim()};$('bag').onclick=e=>{e.stopPropagation();openBag()};
 document.querySelectorAll('#speed button').forEach(b=>b.onclick=e=>{e.stopPropagation();G&&(G.speed=+b.dataset.s);document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
 
 /* ================= MÔ PHỎNG ================= */
@@ -146,10 +146,9 @@ function tick(m){
   // ban đêm thêm zombie bò ra từ giếng thang máy
   G.spawnT=(G.spawnT||0)+m;if(G.spawnT>=60){G.spawnT=0;if(night&&zIn('hall').length<3&&Math.random()<.3){G.z.push(Z('hall',540,700,{hp:RI(45,70)}));if(G.sc==='hall')say('bad','','Tiếng cào sột soạt trong giếng thang máy… thêm một con.',4000)}}
   // cốt truyện
-  G.nextZalo-=m;if(G.nextZalo<=0){G.nextZalo=R(120,260);if(G.bat>0){const z=pick(smokeBase()>0?ZALO_FIRE:ZALO);SFX.zalo();say('z','💬 Zalo · '+z[0],z[1],5500);if(inRoom)noise(6)}}
+  zTick();if(zOpen)G.lightNow=Math.max(G.lightNow,15);
   if(G.day>=2&&hr>=15&&!G.ev.minhKnock){G.ev.minhKnock=1;SFX.knock();if(inRoom){say('','Cốc cốc cốc. Có người gõ cửa. (bấm vào cửa)',8000);G.ent.bubble={t:'Anh 9.04 ơi… em Minh 9.06 đây. Em hết nước rồi, cho em xin một ít…',life:14,feet:true}}else say('','Minh 9.06 thò đầu ra: "Anh ơi… cho em xin ít nước…" rồi đóng cửa lại.',6000)}
-  if(G.ev.minhKnock&&!G.ev.minhDone&&G.day>=3&&hr>=10){G.ev.minhDone=1;G.attn+=20;say('bad','💬 Zalo · Minh 9.06','"Căn 9.04 có người, có nước. Ai khát thì lên mà xin."',7000);SFX.zalo()}
-  if(G.min>=FIRE-60&&!G.ev.fire){G.ev.fire=1;say('bad','','Mùi khét. Có tiếng la hét từ tầng dưới. Tầng 7 cháy rồi.',7000);SFX.zalo();setTimeout(()=>say('z','💬 Zalo · Cư dân 7.02','CHÁY TẦNG 7 RỒI!!! Ai còn ở trên thì đi xuống bằng cầu thang bộ',7000),2500);setGoal()}
+  if(G.min>=FIRE-60&&!G.ev.fire){G.ev.fire=1;say('bad','','Mùi khét. Có tiếng la hét từ tầng dưới. Tầng 7 cháy rồi.',7000);setGoal()}
   if(G.day>=4&&!G.ev.minhTurn){G.ev.minhTurn=1;if(G.sc==='hall'||inRoom)say('bad','','Một tiếng hét dài trong phòng 9.06. Rồi im bặt.',6000)}
   if(G.day>=5&&!G.ev.loa2){G.ev.loa2=1;SFX.loa();say('l','📢 Loa phường','Alo alo… điểm sơ tán Sân vận động Thống Nhất… xe cuối 6 giờ sáng Chủ nhật…',7000)}
   if(G.day!==prevDay){save();say('',`Ngày ${G.day}. Nước ${G.water}L · đồ ăn ${G.food} · gas ${G.gas} · pin ${G.bat}%.`)}
@@ -168,7 +167,7 @@ function win(){snapShot();try{localStorage.removeItem('lob_v2')}catch(e){}G.over
 /* ================= HUD ================= */
 function hud(){
   const hr=hh(),mn=Math.floor(G.min%60);$('clock').textContent=`${SC[G.sc].n} · Ngày ${G.day} · ${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')} ${isNight()?'🌙':'☀️'}${G.rain?' 🌧️':''}`;
-  $('goal').textContent='🎯 '+G.goal;$('atk').textContent=WPN[G.wpn].ic;$('thrN').textContent=G.inv.chai;
+  $('goal').textContent='🎯 '+G.goal;$('atk').textContent=WPN[G.wpn].ic;$('thrN').textContent=G.inv.chai;{const u=Object.values(zl().unread).reduce((a,b)=>a+b,0)+Object.keys(zl().ask).length;$('zN').textContent=u||'';$('zN').style.display=u?'':'none'}
   const md=(ic,n,v,inv)=>{const x=inv?100-v:v;const c=x>75?'b':x>50?'w':'';return `<div class="md ${c}">${ic} ${n}<i><u style="width:${100-x}%"></u></i></div>`};
   const sm=smokeEff();
   $('moods').innerHTML=md('❤️','Máu',G.hp,true)+md('🍚','Đói',G.hunger)+md('💧','Khát',G.thirst)+md('😴','Mệt',G.tired)+md('😰','Căng',G.stress)+md('🥵','Nóng',G.heat)+(sm>0?md('🌫️','Khói',sm):'')+`<div class="md ${G.door<35?'b':''}">🚪 Cửa nhà ${Math.round(G.door)}%${G.sealed?' · dán kín':''}</div>`;

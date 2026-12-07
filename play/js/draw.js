@@ -64,7 +64,7 @@ function draw(t){
   if(G.sc==='room'&&G.lightNow>0){const[x,y]=G.lightNow>20?toScr(810,740):toScr(G.p.x,G.p.y-60);const gr=g.createRadialGradient(x,y,4,x,y,180*S);gr.addColorStop(0,`rgba(255,170,80,${Math.min(.35,G.lightNow/120)})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   if(G.sc==='room'&&G.rain){g.strokeStyle='rgba(180,200,230,.35)';g.lineWidth=1;const[a,b]=toScr(530,250);for(let i=0;i<14;i++){const x=a+((i*37+t*90)%(105*S)),y=b+((i*53+t*400)%(150*S));g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+8);g.stroke()}}
   if(G.sc==='hall'&&dayAmt>.1){const[x,y]=toScr(510,200);const gr=g.createRadialGradient(x,y,10,x,y,520*S);gr.addColorStop(0,`rgba(255,240,210,${.22*dayAmt})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
-  E.glow&&E.glow();
+  E.glow&&E.glow();drawBasket();
   // nhân vật + zombie theo độ sâu
   const list=[{y:G.p.y,f:drawHero}];for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<4))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
   drawTraps();
