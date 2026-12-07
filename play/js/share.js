@@ -13,6 +13,7 @@ function storyLines(kind,why){
   const minh=G.z.find(z=>z.name==='Minh');
   if(minh&&minh.dead)L.push('Đã tiễn Minh');else if(G.ev.minhGood)L.push('Đã cứu Minh');else if(G.ev.minhDone)L.push('Bỏ mặc Minh');
   {const r=zl().rep;if(r>=5)L.push(`Uy tín Zalo +${r}`);else if(r<=-5)L.push(`Bị nhóm Zalo ghét (${r})`);if(G.ev.naHelped)L.push('Cứu bé Na');else if(G.ev.naIgnored)L.push('Bỏ mặc bé Na')}
+  if(HL().bitten)L.push('Bị cắn');
   if(k)L.push(`Hạ ${k} con`);if(st.trapped)L.push(`Nhốt ${st.trapped} con sau cửa`);if(st.crafted)L.push(`Chế ${st.crafted} món`);
   if(st.thrown)L.push(`Ném ${st.thrown} chai`);if(G.sealed)L.push('Dán kín cửa');if(G.wpn==='spear')L.push('Cầm giáo cán chổi');
   return L.slice(0,6)}
@@ -36,7 +37,7 @@ async function makeCard(kind,why){
   for(const ln of wrap(x,why,W2-112).slice(0,3)){x.fillText(ln,56,y);y+=50}
   // câu chuyện của ván
   y+=14;x.font='700 30px "Be Vietnam Pro",system-ui';
-  const chips=[`Ngày ${G.day}`].concat(storyLines(kind,why));let cx=56;
+  const chips=[`Ván #${G.seed||'?'}`,`Ngày ${G.day}`].concat(storyLines(kind,why));let cx=56;
   for(const ch of chips){const w=x.measureText(ch).width+36;if(cx+w>W2-56){cx=56;y+=62}
     x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(cx,y-38,w,52,26):x.rect(cx,y-38,w,52);x.fill();x.stroke();
     x.fillStyle='#e9dcc8';x.fillText(ch,cx+18,y);cx+=w+12}
@@ -46,7 +47,7 @@ async function makeCard(kind,why){
   x.font='700 30px "Be Vietnam Pro",system-ui';x.fillStyle='#ffd9cf';x.fillText('zitgamo.github.io/lob · chơi miễn phí trên điện thoại',56,H2-38);
   return new Promise(r=>c.toBlob(b=>{cardBlob=b;r(c.toDataURL('image/jpeg',.85))},'image/jpeg',.9))}
 async function shareCard(kind,why){
-  const text=(kind==='die'?`Tôi chết ở LÔ B ngày ${G.day}: ${why} Bạn sống được mấy ngày?`:`Tôi đã thoát tầng 9 LÔ B ngày ${G.day}. Bạn có thoát được không?`)+' '+GAME_URL;
+  const text=(kind==='die'?`Tôi chết ở LÔ B ngày ${G.day}: ${why} Bạn sống được mấy ngày?`:`Tôi đã thoát tầng 9 LÔ B ngày ${G.day}. Bạn có thoát được không?`)+` Thử đúng ván này: ${GAME_URL}play/?seed=${G.seed||''}`;
   try{if(cardBlob&&navigator.canShare){const f=new File([cardBlob],'lob-the-cua-toi.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:'LÔ B'});return}}
     if(navigator.share){await navigator.share({text,url:GAME_URL,title:'LÔ B'});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);say('','Đã sao chép lời mời + link. Dán vào Zalo/Facebook kèm ảnh vừa tải.',4000)}catch(e){}

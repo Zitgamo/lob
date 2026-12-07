@@ -66,7 +66,7 @@ function draw(t){
   if(G.sc==='hall'&&dayAmt>.1){const[x,y]=toScr(510,200);const gr=g.createRadialGradient(x,y,10,x,y,520*S);gr.addColorStop(0,`rgba(255,240,210,${.22*dayAmt})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   E.glow&&E.glow();drawBasket();
   // nhân vật + zombie theo độ sâu
-  const list=[{y:G.p.y,f:drawHero}];for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<4))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
+  const list=[{y:G.p.y,f:drawHero}];for(const z of G.z)if(z.sc===G.sc&&z.st!=='pending'&&!(z.name==='Minh'&&G.day<minhDay()))list.push({y:z.dead?z.y-40:z.y,f:()=>drawZ(z)});
   drawTraps();
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   // đèn pin: hành lang tối, và mọi nơi ngoài phòng khi trời tối
@@ -87,6 +87,7 @@ function draw(t){
   g.restore();
   drawOverlay();
   if(G.noiseNow>5){const[x,y]=toScr(G.p.x,G.p.y),k=kAt(G.sc,G.p.y)/3.4;g.strokeStyle=`rgba(255,120,90,${Math.min(.7,G.noiseNow/60)})`;g.lineWidth=2;g.beginPath();g.ellipse(x,y,G.noiseNow*4*S*k,G.noiseNow*1.6*S*k,0,0,7);g.stroke()}
+  healthDraw();
   if(G.flash>0){g.fillStyle=`rgba(140,0,0,${G.flash*.35})`;g.fillRect(0,0,W,H)}
   if(G.p.hurt>0){g.fillStyle=`rgba(160,0,0,${G.p.hurt*.6})`;g.fillRect(0,0,W,H)}
   if(G.hp<35){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(120,0,0,${(35-G.hp)/35*.5})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
@@ -99,7 +100,7 @@ function drawOverlay(){const E=G.ent;
     g.fillStyle='#1b1712';lines.forEach((l,i)=>g.fillText(l,bx+12,by+22+i*19));g.globalAlpha=1}
   if(G.busy&&G.busy.sleep){const k=Math.min(.78,(1-G.busy.left/G.busy.total)*4*.78);g.fillStyle=`rgba(2,3,6,${k})`;g.fillRect(0,0,W,H);g.fillStyle=`rgba(230,230,255,${k})`;g.font='900 34px "Be Vietnam Pro",system-ui';const tx=`💤 ${String(hh()).padStart(2,'0')}:${String(Math.floor(G.min%60)).padStart(2,'0')}`;g.fillText(tx,W/2-g.measureText(tx).width/2,H*.3)}}
 const bright=()=>{const hr=hh()+(G.min%60)/60,da=hr>=6&&hr<=18?Math.sin((hr-6)/12*Math.PI):0;return(.62+da*.33-SC[G.sc].dark).toFixed(2)};
-function sprite(im,sx,sy,x,y,k,rot,filt){const[a,b]=toScr(x,y);g.save();g.translate(a,b);if(rot)g.rotate(rot);g.imageSmoothingEnabled=false;g.filter=filt;g.drawImage(im,sx,sy,64,64,-32*k*S,-60*k*S,64*k*S,64*k*S);g.restore()}
+function sprite(im,sx,sy,x,y,k,rot,filt,wx=1){const[a,b]=toScr(x,y);g.save();g.translate(a,b);if(rot)g.rotate(rot);g.imageSmoothingEnabled=false;g.filter=filt;g.drawImage(im,sx,sy,64,64,-32*k*S*wx,-60*k*S,64*k*S*wx,64*k*S);g.restore()}
 function shadow(x,y,k){const[a,b]=toScr(x,y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(a,b,15*k*S/2.2,5*k*S/2.2,0,0,7);g.fill()}
 function drawHero(){
   if(!HERO.complete||!HERO.naturalWidth)return;const p=G.p,an=p.anim,at=p.animT||0,now=performance.now()/1000;
@@ -114,7 +115,7 @@ function drawHero(){
   else{sh=HM.idle;fr=Math.floor(now*1.6)%2}
   const row=sh===HM.hurt?0:ROW[dir]??2,k=kAt(G.sc,py)*(G.sneak&&!an?.94:1);
   if(an!=='sleep')shadow(px,py,k);
-  sprite(HERO,fr*64,sh.y+row*64,px,py+(G.sneak&&!an?3:0),k,rot,`brightness(${bright()}) saturate(.85)${p.hurt>0?' sepia(1) hue-rotate(-30deg) saturate(4)':''}`);
+  sprite(HERO,fr*64,sh.y+row*64,px,py+(G.sneak&&!an?3:0),k,rot,`brightness(${bright()}) saturate(.85)${heroTint()}${p.hurt>0?' sepia(1) hue-rotate(-30deg) saturate(4)':''}`);
   drawWeapon(px,py,k,dir,an);
   // tay bó carton: hai khoanh nâu trên cẳng tay
   if(G.armor>0&&an!=='sleep'){const[a,b]=toScr(px,py);const kk=k*S;g.fillStyle='rgba(196,160,112,.95)';g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=1;for(const s of[-1,1]){const x=a+s*(dir==='left'||dir==='right'?3:10)*kk,y=b-26*kk;g.fillRect(x-3*kk,y,6*kk,7*kk);g.strokeRect(x-3*kk,y,6*kk,7*kk)}}
@@ -122,19 +123,23 @@ function drawHero(){
   if(G.busy&&an!=='sleep'){const[bx,by]=toScr(px,py-60*k);g.strokeStyle='rgba(255,211,107,.9)';g.lineWidth=3;g.beginPath();g.arc(bx,by-14,10,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-G.busy.left/G.busy.total));g.stroke()}
 }
 function drawZ(z){
-  if(!ZOMB.complete||!ZOMB.naturalWidth)return;const k=kAt(z.sc,z.y),now=performance.now()/1000;let sh,fr,row=ROW[z.dir]??2;
+  if(!ZOMB.complete||!ZOMB.naturalWidth)return;const T=ZTYPES[z.type||'walker'],k=kAt(z.sc,z.y)*T.sc,now=performance.now()/1000;let sh,fr,row=ROW[z.dir]??2;
   if(z.dead){sh=ZM.hurt;fr=Math.min(5,Math.floor((z.deadT||0)*10));row=0}
   else if(z.st==='dormant'){sh=ZM.hurt;fr=5;row=0}
   else if(z.swing>0){sh=ZM.slash;fr=Math.min(5,Math.floor((.5-z.swing)*12))}
   else if(z.hurtT>0){sh=ZM.hurt;fr=1;row=0}
+  else if(T.crawl){sh=ZM.hurt;fr=4+Math.floor(z.wt*.6)%2;row=0}
   else if(z.moving){sh=ZM.walk;fr=1+Math.floor(z.wt)%8}
   else{sh=ZM.idle;fr=Math.floor(now*1.2+z.x)%2}
   if(!z.dead&&z.st!=='dormant')shadow(z.x,z.y,k);
-  sprite(ZOMB,fr*64,sh.y+row*64,z.x,z.y,k,0,`brightness(${bright()})${z.hurtT>0?' brightness(1.8)':''}`);
+  // con bò: chỉ thấy khi tới gần
+  if(T.crawl&&!z.dead){const d=Math.hypot(z.x-G.p.x,z.y-G.p.y);g.globalAlpha=cl(1.3-d/260,.08,1)}
+  sprite(ZOMB,fr*64,sh.y+row*64,z.x,z.y+(T.crawl&&!z.dead?6:0),k,0,`brightness(${bright()})${T.filt}${z.hurtT>0?' brightness(1.8)':''}`,T.wx);g.globalAlpha=1;
   if(z.dead||z.st==='dormant'){const[a,b]=toScr(z.x,z.y);g.fillStyle='rgba(90,0,0,.45)';g.beginPath();g.ellipse(a,b-4*k*S,14*k*S,4*k*S,0,0,7);g.fill()}
   if(!z.dead&&z.hp<z.max){const[a,b]=toScr(z.x,z.y-52*k);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(a-20,b,40,5);g.fillStyle='#c33';g.fillRect(a-20,b,40*Math.max(0,z.hp/z.max),5)}
   // dấu hiệu nhận biết: ? đang dò, ! đang đuổi
   if(!z.dead&&(z.st==='investigate'||z.st==='chase')){const[a,b]=toScr(z.x,z.y-56*k);g.font='900 18px "Be Vietnam Pro",system-ui';g.fillStyle=z.st==='chase'?'#ff5a46':'#ffd36b';g.fillText(z.st==='chase'?'!':'?',a-4,b-8)}
+  if(!z.name&&z.type&&z.type!=='walker'&&!z.dead&&Math.hypot(z.x-G.p.x,z.y-G.p.y)<320){const[a,b]=toScr(z.x,z.y-52*k);g.font='700 11px "Be Vietnam Pro",system-ui';g.fillStyle='rgba(230,220,200,.75)';const n=ZTYPES[z.type].n,w=g.measureText(n).width;g.fillText(n,a-w/2,b-24)}
   if(z.name&&!z.dead&&z.st!=='dormant'){const[a,b]=toScr(z.x,z.y-52*k);g.font='800 12px "Be Vietnam Pro",system-ui';g.fillStyle='#e9d3c0';const w=g.measureText(z.name).width;g.fillText(z.name,a-w/2,b-24)}
 }
 

@@ -18,7 +18,7 @@ function give(need){for(const[k,v]of Object.entries(need)){if(k==='water')G.wate
 // hẹn tin nhắn sau N phút game
 function later(mins,fn){zl().q.push({at:G.min+mins,fn:fn})}
 const ZFN={ // hàm hẹn giờ phải có tên để lưu được ván
-  hanhThanks(){zpost('hanh','hanh','Cô nhận được rồi, cảm ơn con nhiều lắm. Cô gửi lên mấy cái khẩu trang, nghe nói có cháy thì đeo.');zl().basket={who:'hanh',dir:'up',give:{},get:{khautrang:2},until:G.min+360}},
+  hanhThanks(){zpost('hanh','hanh','Cô nhận được rồi, cảm ơn con nhiều lắm. Cô gửi lên mấy cái khẩu trang với vỉ kháng sinh, phòng khi con bị thương.');zl().basket={who:'hanh',dir:'up',give:{},get:{khautrang:2,khangsinh:1},until:G.min+360}},
   naThanks(){zpost('na','na','Con ăn rồi chú ơi 🥺 Con cảm ơn chú.')},
   tuanDone(){zpost('tuan','tuan','Ok em, sòng phẳng. Cần gì nhắn anh.')},
   kimAns(){if(!G.kim){zpost('group','c312','Chú Sáu 9.02 sửa xe đó, nhà chú có nguyên hộp đồ nghề. Mà chú đi đâu mấy hôm nay rồi.');if(!G.ev.sawChain)G.goal='Nhà chú Sáu 9.02 có hộp đồ nghề (kìm cộng lực).'}else zpost('group','bql','BQL không có kìm. Ai có thì cắt giùm xích cầu thang tầng 9.')},
@@ -52,9 +52,9 @@ const ZEV=[
  {id:'minh1',w:()=>G.min>=atT(2,15),r(){zpost('minh','minh','Anh ơi em Minh 9.06 nè… em hết nước 2 ngày rồi. Anh cho em xin chút được không, em ra đứng trước cửa nhà anh.');zl().ask.minh='minh1'}},
  {id:'hanh1',w:()=>G.min>=atT(2,19),r(){zpost('hanh','hanh','Con ơi, cô Hạnh 8.05 ở ngay dưới nhà con nè. Cô hết nước nấu cháo rồi. Con thả cho cô 1 lít qua cửa sổ được không con?');zl().ask.hanh='hanh1'}},
  {id:'betray',w:()=>G.ev.minhKnock&&!G.ev.minhDone&&G.min>=atT(3,10),r(){G.ev.minhDone=1;G.attn+=20;rep(-15);zpost('group','minh','Căn 9.04 có người, có nước. Ai khát thì lên mà xin.')}},
- {id:'fire1',w:()=>G.min>=FIRE-50,r(){zpost('group','c702','CHÁY TẦNG 7 RỒI!!! Ai còn ở trên thì đi xuống bằng cầu thang bộ')}},
- {id:'fire2',w:()=>G.min>=FIRE+20,r(){zpost('group','bql','Cầu thang bộ tầng 9 bị ai xích lại. Ai có kìm cộng lực không?')}},
- {id:'hanhTip',w:()=>G.ev.hanhHelped&&G.min>=FIRE+60,r(){zpost('hanh','hanh','Khói lên thì dán băng keo khe cửa, nhét khăn ướt dưới chân cửa con nha. Hồi cháy chợ Kim Biên cô làm vậy.')}},
+ {id:'fire1',w:()=>G.min>=fireAt()-50,r(){zpost('group','c702','CHÁY TẦNG 7 RỒI!!! Ai còn ở trên thì đi xuống bằng cầu thang bộ')}},
+ {id:'fire2',w:()=>G.min>=fireAt()+20,r(){zpost('group','bql','Cầu thang bộ tầng 9 bị ai xích lại. Ai có kìm cộng lực không?')}},
+ {id:'hanhTip',w:()=>G.ev.hanhHelped&&G.min>=fireAt()+60,r(){zpost('hanh','hanh','Khói lên thì dán băng keo khe cửa, nhét khăn ướt dưới chân cửa con nha. Hồi cháy chợ Kim Biên cô làm vậy.')}},
  {id:'na1',w:()=>G.min>=atT(3,20),r(){zpost('na','na','Chú ơi… con Na 8.09. Ba mẹ con đi chợ từ hôm qua chưa về. Con đói quá.');zl().ask.na='na1'}},
  {id:'tuan2',w:()=>G.min>=atT(4,10),r(){if(zl().rep>=0)askTuanWater();else zpost('group','tuan','Đừng ai đổi đồ với 9.04. Nghe nói nó không giúp ai.')}},
  {id:'naEnd',w:()=>G.min>=atT(5,9),r(){if(G.ev.naHelped)zpost('na','na','Cô Hạnh qua dắt con về nhà cô rồi chú ơi. Con cảm ơn chú 🥺');else{zpost('group','hanh','Có ai thấy bé Na 8.09 không… cửa nhà bé mở toang.');G.stress+=10}}},

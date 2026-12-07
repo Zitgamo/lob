@@ -32,8 +32,10 @@ function updateTraps(dt){
           if(G.sc===t.sc)fx('RENG RENG!',t.x,t.y-70,'#cfe3ff')}
         if(t.t<-9){t.used=1;if(G.sc===t.sc)say('','Điện thoại cũ hết pin, im bặt.',2500)}}}}
   G.traps=G.traps.filter(t=>!(t.used&&(t.type==='bom'||(t.gone=(t.gone||0)+dt)>20)));
-  if(G.pop){G.pop.t-=dt;if(G.pop.t<=0)G.pop=null}}
+  if(G.pop){G.pop.t-=dt;if(G.pop.t<=0)G.pop=null}
+  if(G.gas2){G.gas2.t-=dt;if(G.gas2.t<=0)G.gas2=null}}
 function drawTraps(){const tt=performance.now()/1000;
+  if(G.gas2&&G.gas2.sc===G.sc){const[a,b]=toScr(G.gas2.x,G.gas2.y-30),r=(140+Math.sin(tt)*10)*S*(1.2-G.gas2.t/30*.4);const gr=g.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,`rgba(150,180,60,${.45*G.gas2.t/30})`);gr.addColorStop(1,'rgba(150,180,60,0)');g.fillStyle=gr;g.fillRect(a-r,b-r,r*2,r*2)}
   for(const t of G.traps){if(t.sc!==G.sc)continue;const k=kAt(G.sc,t.y),[a,b]=toScr(t.x,t.y),u=k*S;
     if(t.type==='lon'){g.strokeStyle='rgba(230,230,220,.8)';g.lineWidth=1.2;g.beginPath();g.moveTo(a-18*u,b-3*u);g.lineTo(a+18*u,b-3*u);g.stroke();
       for(let i=-1;i<=1;i++){const sw=t.used?Math.sin(tt*20+i)*2*u:0;g.fillStyle=t.used?'#8a8a80':'#2f7a3a';g.fillRect(a+i*12*u-2.5*u+sw,b-3*u,5*u,8*u);g.fillStyle='#d9c35a';g.fillRect(a+i*12*u-2.5*u+sw,b-3*u,5*u,1.5*u)}}

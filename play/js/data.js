@@ -7,9 +7,16 @@ const ITEMS={
   carton:{n:'Carton',ic:'📦'},bangkeo:{n:'Băng keo',ic:'🧻'},khan:{n:'Khăn',ic:'🧣'},chai:{n:'Chai thủy tinh',ic:'🍾'},
   dao:{n:'Dao bếp',ic:'🔪'},lon:{n:'Lon bia rỗng',ic:'🥫'},day:{n:'Dây phơi đồ',ic:'🧵'},inox:{n:'Thanh inox',ic:'🦯'},ocvit:{n:'Ốc vít',ic:'🔩'},
   dtcu:{n:'Điện thoại cũ',ic:'📱'},sac:{n:'Sạc dự phòng',ic:'🔋'},khautrang:{n:'Khẩu trang y tế',ic:'😷'},quatled:{n:'Quạt tích điện có đèn',ic:'🔦'},
-  pin:{n:'Pin AA',ic:'🪫'},chainhua:{n:'Chai nhựa',ic:'🧴'},cat:{n:'Cát chậu cây',ic:'🪴'},
+  pin:{n:'Pin AA',ic:'🪫'},khangsinh:{n:'Kháng sinh',ic:'💊'},nuocban:{n:'Nước mưa chưa lọc (L)',ic:'🌧️'},chainhua:{n:'Chai nhựa',ic:'🧴'},cat:{n:'Cát chậu cây',ic:'🪴'},
   // đồ đã chế (nằm trong ba lô, dùng sau)
   baylon:{n:'Bẫy lon',ic:'🥫',made:1},bom:{n:'Bom chuông',ic:'⏰',made:1},chot:{n:'Chốt cửa inox',ic:'🔩',made:1}
+};
+/* Loại zombie: thêm loại mới = thêm một dòng (máu, tốc độ, cách vẽ, đặc tính) */
+const ZTYPES={
+  walker:{n:'Xác sống',hp:60,spd:62,sc:1,wx:1,filt:''},
+  bloat:{n:'Trương phình',hp:95,spd:42,sc:1.06,wx:1.32,filt:' hue-rotate(35deg) saturate(1.5) brightness(.85)',burst:1},
+  shrieker:{n:'Con la hét',hp:40,spd:70,sc:1.02,wx:.86,filt:' saturate(.2) brightness(1.35)',shriek:1},
+  crawler:{n:'Con bò',hp:35,spd:36,sc:.95,wx:1,filt:' brightness(.7)',crawl:1},
 };
 function newInv(){const o={};for(const k in ITEMS)o[k]=0;return o}
 const hasAll=need=>Object.entries(need).every(([k,v])=>k==='water'?G.water>=v:(G.inv[k]||0)>=v);
@@ -41,7 +48,7 @@ const LOOT={
  'hall:plants':[()=>{G.inv.cat++;return'Bốc một nắm <b>cát</b> sỏi từ chậu kiểng. 🪴'}],
  'r902:altar':[()=>{G.stress-=8;return'Ảnh thờ ông bà chú Sáu. Bao lì xì đỏ còn kẹp sau khung ảnh.'},()=>{G.inv.pin+=2;G.inv.khautrang++;return'Hộp quẹt, bó nhang, hai cục <b>pin AA</b>, một cái <b>khẩu trang</b>. 🪫'}],
  'r902:tv':[()=>{G.boards+=2;G.inv.dtcu++;return'Tấm ván sau kệ TV. Trong hộc: <b>điện thoại</b> Nokia cũ của chú Sáu. 🪵📱'}],
- 'r902:cab':[()=>{G.food+=3;G.inv.chai+=2;return'Ba hộp cá mòi, hai <b>chai</b> nước mắm rỗng. 🐟🍾'},()=>{G.gas+=1;G.inv.lon+=2;return'Một bình gas mini còn nguyên, hai lon nước ngọt rỗng. 🔥🥫'}],
+ 'r902:cab':[()=>{G.food+=3;G.inv.chai+=2;return'Ba hộp cá mòi, hai <b>chai</b> nước mắm rỗng. 🐟🍾'},()=>{G.gas+=1;G.inv.lon+=2;return'Một bình gas mini còn nguyên, hai lon nước ngọt rỗng. 🔥🥫'},()=>{G.inv.khangsinh++;return'Hộp thuốc gia đình: một vỉ <b>kháng sinh</b> Amoxicillin. 💊'}],
  'r902:jar':[()=>{G.food+=2;return'Khạp gạo còn lưng lửng. +2 phần ăn 🍚'}],
  'r902:tools':[()=>{G.kim=true;if(!G.wpns.includes('hammer'))G.wpns.push('hammer');if(G.wpn==='broom')G.wpn='hammer';G.inv.bangkeo++;G.inv.ocvit+=4;setGoal();return'Hộp đồ nghề của chú Sáu: <b>kìm cộng lực</b>, <b>búa</b>, cuộn <b>băng keo</b>, nắm <b>ốc vít</b>. ✂️🔨🔩'}],
  'r902:sofa':[()=>{G.inv.carton+=3;G.inv.khan++;return'Sau sofa: <b>thùng carton</b> sữa Vinamilk, thùng mì rỗng, cái <b>khăn</b> lau. 📦'}],
